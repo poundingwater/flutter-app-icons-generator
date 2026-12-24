@@ -9,6 +9,25 @@ import 'package:image/image.dart' as img;
 /// Handles loading, validating, resizing, alpha removal, and compositing
 /// of source images for the icon generation pipeline.
 class DefaultImageProcessor implements ImageProcessor {
+  /// Creates a processor that rejects files above [maxFileBytes] or images
+  /// wider or taller than [maxDimension] pixels.
+  DefaultImageProcessor({
+    this.maxFileBytes = defaultMaxFileBytes,
+    this.maxDimension = defaultMaxDimension,
+  });
+
+  /// Default file size cap (50 MiB).
+  static const int defaultMaxFileBytes = 50 * 1024 * 1024;
+
+  /// Default width/height cap in pixels.
+  static const int defaultMaxDimension = 8192;
+
+  /// Largest accepted source file in bytes.
+  final int maxFileBytes;
+
+  /// Largest accepted width or height in pixels.
+  final int maxDimension;
+
   /// Supported file extensions for source images.
   static const _supportedExtensions = {'.png', '.jpg', '.jpeg'};
 
@@ -27,13 +46,34 @@ class DefaultImageProcessor implements ImageProcessor {
       throw ImageFormatException(extension.isEmpty ? 'unknown' : extension);
     }
 
-    // Read and decode the image bytes.
-    final bytes = file.readAsBytesSync();
-    final image = img.decodeImage(bytes);
-
-    if (image == null) {
-      throw ImageFormatException('unrecognized');
+    final length = file.lengthSync();
+    if (length > maxFileBytes) {
+      throw ImageLimitException(path, '$length bytes, limit $maxFileBytes');
     }
+    if (length == 0) throw ImageCorruptException(path);
+
+    final bytes = file.readAsBytesSync();
+    // Read the header first so a huge image is rejected before allocation.
+    final img.Image? image;
+    try {
+      final decoder = img.findDecoderForData(bytes);
+      if (decoder == null) throw ImageFormatException('unrecognized');
+      final info = decoder.startDecode(bytes);
+      if (info == null) throw ImageCorruptException(path);
+      if (info.width > maxDimension || info.height > maxDimension) {
+        throw ImageLimitException(
+          path,
+          '${info.width}x${info.height}, limit ${maxDimension}x$maxDimension',
+        );
+      }
+      image = img.decodeImage(bytes);
+    } on AppIconsException {
+      rethrow;
+    } catch (_) {
+      // The decoder can throw arbitrary errors on truncated data.
+      throw ImageCorruptException(path);
+    }
+    if (image == null) throw ImageCorruptException(path);
 
     // Validate minimum dimensions.
     if (image.width < 1024 || image.height < 1024) {

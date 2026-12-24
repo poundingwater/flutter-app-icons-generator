@@ -24,6 +24,11 @@ class CliArgParser {
         negatable: false,
       )
       ..addFlag(
+        'allow-external-paths',
+        help: 'Allow source images outside the project root.',
+        negatable: false,
+      )
+      ..addFlag(
         'help',
         abbr: 'h',
         help: 'Show usage information.',

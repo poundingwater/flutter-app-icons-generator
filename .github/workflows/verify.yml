@@ -11,24 +11,41 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
         # 3.11.0 is the minimum SDK required by `xml ^7.0.1`.
         sdk: ['3.11.0', stable]
     steps:
+      # Keep LF line endings so `dart format --set-exit-if-changed` is stable.
+      - name: Disable CRLF conversion
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: ${{ matrix.sdk }}
       - name: Install Dependencies
+        if: runner.os != 'Windows'
         run: make get
       - name: Verify (format, analyze, test)
+        if: runner.os != 'Windows'
         run: make verify
+      # `make` is not guaranteed on Windows runners; run the same commands.
+      - name: Verify on Windows (format, analyze, test)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          dart pub get
+          dart format --output=none --set-exit-if-changed .
+          dart analyze --fatal-infos --fatal-warnings
+          dart test
       - name: Publish Dry Run
         if: matrix.os == 'ubuntu-latest' && matrix.sdk == 'stable'
         run: make publish-dry-run
       - name: Test Coverage
+        if: runner.os != 'Windows'
         run: make test-coverage
       - name: Upload Coverage Report
+        if: runner.os != 'Windows'
         uses: actions/upload-artifact@v4
         with:
           name: coverage-${{ matrix.os }}-${{ matrix.sdk }}

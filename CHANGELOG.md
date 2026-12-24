@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Input safety checks** — source image paths that resolve outside the project root (`../`, absolute paths, symlinks) are rejected before anything is written. `--allow-external-paths` opts out.
+- **Strict flavor names** — flavor names must match `[a-z][a-zA-Z0-9]*` and not be a Dart keyword.
+- **Image limits** — source images above 50 MiB or 8192 px are rejected. Empty and corrupt images give a clear error instead of a decoder failure.
+- **No stack traces** — unexpected errors are printed as one-line messages with exit code 1.
+- **Windows CI** — the test suite now runs on `windows-latest`.
 
 - **Git safety check** — warns before generating when `android/`, `ios/`, `macos/`, `linux/`, `windows/` or `web/` have uncommitted changes, so edits can be reviewed with `git diff` and reverted. `--skip-git-check` silences the warning.
 - **Splash experimental notice** — the CLI prints that splash generation is experimental whenever a splash is configured.

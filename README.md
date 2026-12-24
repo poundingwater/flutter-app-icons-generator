@@ -284,6 +284,7 @@ dart run flutter_app_icons_generator [options]
 --init              Create a default config file
 -v, --verbose       Show detailed file paths during generation
 --skip-git-check    Skip the warning about uncommitted native file changes
+--allow-external-paths  Allow source images outside the project root
 -p, --project-root  Path to Flutter project root (default: current directory)
 -h, --help          Show help
 ```
@@ -293,13 +294,23 @@ dart run flutter_app_icons_generator [options]
 | Code | Meaning                                                                                                   |
 | ---- | --------------------------------------------------------------------------------------------------------- |
 | `0`  | Success. Also returned for `--help`, `--init`, and when you answer `N` at a prompt                         |
-| `1`  | Invalid arguments, config not found or invalid, or **every** platform failed                              |
+| `1`  | Invalid arguments, config not found or invalid, unsafe config (see below), or **every** platform failed   |
+
+Every error is printed as a message. The CLI never prints a stack trace.
 
 A run where some platforms succeed and others fail returns `0`. Failed platforms are printed with `❌`, so check the output in CI.
 
 ---
 
 ## Safety
+
+**Input checks.** These run before any file is written, and a failure exits with code `1`:
+
+- Source image paths (`icon`, `background`, splash, flavors) must stay inside the project root. `../`, absolute paths and symlinks that point outside are rejected. Pass `--allow-external-paths` to opt out.
+- Flavor names must match `[a-z][a-zA-Z0-9]*` and must not be a Dart keyword, because they become file names, Gradle flavors, Xcode scheme names and Dart enum values.
+- Source images are limited to 50 MiB and 8192x8192 pixels. Empty, truncated and corrupt files are reported as errors.
+
+If one platform fails during generation, the failure is listed with its platform name and the other platforms continue. Files that platform had already written stay on disk, so review `git status`.
 
 The tool edits native project files (see [Files Modified](#files-modified)). It does not keep its own backups, so git is your undo:
 

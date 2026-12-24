@@ -1,4 +1,5 @@
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
+import 'package:flutter_app_icons_generator/src/flavors/flavor_name_validator.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 import 'package:flutter_app_icons_generator/src/shared/exceptions.dart';
 
@@ -16,8 +17,12 @@ class ConfigValidator {
   /// Validates the entire [config] and throws [ConfigValidationException]
   /// if any errors are found.
   ///
+  /// Throws [ConfigSafetyException] first if a flavor name is unsafe.
+  ///
   /// Collects all errors before throwing so the user can fix them in one pass.
   static void validate(AppIconsConfig config) {
+    final nameProblems = FlavorNameValidator.findProblems(config.flavors.keys);
+    if (nameProblems.isNotEmpty) throw ConfigSafetyException(nameProblems);
     final errors = <String>[];
 
     _validateIconSources(config, errors);

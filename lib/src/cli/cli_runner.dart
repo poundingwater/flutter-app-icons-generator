@@ -15,6 +15,7 @@ import 'package:flutter_app_icons_generator/src/core/platform_updater.dart';
 import 'package:flutter_app_icons_generator/src/core/splash_generator.dart';
 import 'package:flutter_app_icons_generator/src/flavors/flavor_dart_generator.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
+import 'package:flutter_app_icons_generator/src/shared/exceptions.dart';
 import 'package:flutter_app_icons_generator/src/shared/launch_json_generator.dart';
 
 /// Default config file name.
@@ -76,6 +77,22 @@ class CliRunner {
   ///
   /// Returns an exit code: 0 for success, 1 for errors.
   Future<int> run(List<String> arguments) async {
+    try {
+      return await _run(arguments);
+    } on AppIconsException catch (e) {
+      stderr.writeln('❌ Error: ${e.message}');
+      return e.exitCode;
+    } on FileSystemException catch (e) {
+      stderr.writeln('❌ File error: ${e.message} ${e.path ?? ''}'.trimRight());
+      return 1;
+    } catch (e) {
+      // Last resort: never surface a stack trace to the user.
+      stderr.writeln('❌ Unexpected error: $e');
+      return 1;
+    }
+  }
+
+  Future<int> _run(List<String> arguments) async {
     final ArgResults args;
     try {
       args = _argParser.build().parse(arguments);
@@ -113,6 +130,7 @@ class CliRunner {
       flavorDartGenerator: _flavorDartGenerator,
       readLine: _readLine,
       skipGitCheck: args['skip-git-check'] as bool,
+      allowExternalPaths: args['allow-external-paths'] as bool,
     );
     return pipeline.run(projectRoot, logger);
   }

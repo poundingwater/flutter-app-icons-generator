@@ -34,8 +34,9 @@ class PipelineRunner {
     required FlavorDartGenerator flavorDartGenerator,
     required String? Function() readLine,
     bool skipGitCheck = false,
+    bool allowExternalPaths = false,
   }) : _steps = [
-         LoadConfigStep(configParser),
+         LoadConfigStep(configParser, allowExternalPaths: allowExternalPaths),
          GitStatusStep(skip: skipGitCheck),
          ValidateSourcesStep(),
          ConfirmOverwriteStep(readLine),

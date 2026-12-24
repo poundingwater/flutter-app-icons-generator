@@ -1,5 +1,7 @@
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 
+part 'exceptions_input.dart';
+
 /// Base exception for all flutter_app_icons_generator errors.
 sealed class AppIconsException implements Exception {
   /// Human-readable error message.
