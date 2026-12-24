@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
+import 'package:flutter_app_icons_generator/src/config/config_validator.dart';
 import 'package:flutter_app_icons_generator/src/config/yaml_config_parser.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 import 'package:flutter_app_icons_generator/src/shared/exceptions.dart';
@@ -137,7 +138,8 @@ icon:
   background: "#FFFFFF"
 ''');
         expect(
-          () => parser.parse(tempDir.path),
+          () async =>
+              ConfigValidator.validate(await parser.parse(tempDir.path)),
           throwsA(isA<ConfigValidationException>()),
         );
       });
