@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_app_icons_generator/src/flavors/flavor_dart_templates.dart';
 import 'package:flutter_app_icons_generator/src/flavors/flavor_main_dart_updater.dart';
+import 'package:flutter_app_icons_generator/src/flavors/flavors_file_syncer.dart';
 
 /// Generates flavor-related Dart source files in the user's Flutter project.
 ///
@@ -19,7 +20,8 @@ import 'package:flutter_app_icons_generator/src/flavors/flavor_main_dart_updater
 /// before delegating to the shared `main()`.
 ///
 /// Files are only generated if they don't already exist, to avoid overwriting
-/// user customizations.
+/// user customizations. The exception is `lib/flavors.dart`, which is
+/// regenerated to add new flavors while it still matches generated output.
 class FlavorDartGenerator {
   /// Creates a [FlavorDartGenerator].
   const FlavorDartGenerator();
@@ -42,6 +44,7 @@ class FlavorDartGenerator {
 
     final createdFiles = <String>[];
     final skippedFiles = <String>[];
+    var missingEnumValues = const <String>[];
 
     // 1. Generate lib/flavors.dart
     final flavorsFile = File('$projectRoot/lib/flavors.dart');
@@ -49,7 +52,15 @@ class FlavorDartGenerator {
       flavorsFile.writeAsStringSync(FlavorDartTemplates.flavorsFile(flavors));
       createdFiles.add('lib/flavors.dart');
     } else {
-      skippedFiles.add('lib/flavors.dart');
+      // Rewrite only a still-generated file; report values missing from an
+      // edited one so the new entry points don't reference undefined values.
+      final sync = FlavorsFileSyncer.sync(flavorsFile, flavors);
+      missingEnumValues = sync.missing;
+      if (sync.updated) {
+        createdFiles.add('lib/flavors.dart (updated)');
+      } else {
+        skippedFiles.add('lib/flavors.dart');
+      }
     }
 
     // 2. Generate lib/main_<flavor>.dart for each flavor
@@ -78,6 +89,7 @@ class FlavorDartGenerator {
     return FlavorDartResult(
       createdFiles: createdFiles,
       skippedFiles: skippedFiles,
+      missingEnumValues: missingEnumValues,
     );
   }
 }
@@ -88,6 +100,7 @@ class FlavorDartResult {
   const FlavorDartResult({
     required this.createdFiles,
     required this.skippedFiles,
+    this.missingEnumValues = const [],
   });
 
   /// Files that were successfully created.
@@ -95,6 +108,9 @@ class FlavorDartResult {
 
   /// Files that were skipped because they already exist.
   final List<String> skippedFiles;
+
+  /// Flavors missing from a user-edited `lib/flavors.dart` `Flavor` enum.
+  final List<String> missingEnumValues;
 
   /// Whether any files were created.
   bool get hasCreatedFiles => createdFiles.isNotEmpty;

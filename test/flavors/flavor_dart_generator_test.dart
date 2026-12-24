@@ -127,13 +127,29 @@ void main() {
       expect(read('lib/flavors.dart'), '// custom\n');
     });
 
-    test('creates only the entry point of a newly added flavor', () {
+    test('adds a newly added flavor to a generated flavors.dart', () {
       generate({'dev'});
-
       final result = generate({'dev', 'prod'});
-
+      expect(result.createdFiles, [
+        'lib/flavors.dart (updated)',
+        'lib/main_prod.dart',
+      ]);
+      expect(result.skippedFiles, ['lib/main_dev.dart']);
+      expect(result.missingEnumValues, isEmpty);
+      expect(
+        read('lib/flavors.dart'),
+        contains('enum Flavor {\n  dev,\n  prod,\n}'),
+      );
+      expect(read('lib/flavors.dart'), contains("return 'Prod';"));
+    });
+    test('reports missing enum values of a user-edited flavors.dart', () {
+      generate({'dev'});
+      const custom = 'enum Flavor { dev }\n// custom\n';
+      File('${root.path}/lib/flavors.dart').writeAsStringSync(custom);
+      final result = generate({'dev', 'prod'});
+      expect(read('lib/flavors.dart'), custom);
+      expect(result.missingEnumValues, ['prod']);
       expect(result.createdFiles, ['lib/main_prod.dart']);
-      expect(result.skippedFiles, ['lib/flavors.dart', 'lib/main_dev.dart']);
     });
   });
 }

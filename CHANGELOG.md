@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **iOS and macOS app extensions build with flavors** — app extensions, watch apps and app clips now get `Debug/Release/Profile-<flavor>` configurations cloned from their own settings, and their bundle ID is re-prefixed with the flavor's `bundle_identifier` (e.g. `com.example.app.dev.ShareExt`). Previously `flutter build ios --flavor` failed with "Couldn't load Info dictionary" and a bundle ID prefix error.
+- **New flavors are added to `lib/flavors.dart`** — while the file still matches generated output, re-running adds new flavors to `enum Flavor`. An edited file is left alone and the missing values are listed. Previously the new `lib/main_<flavor>.dart` referenced an undefined `Flavor` value.
 - **Linux icon insertion fallback** — when `my_application.cc` has no `gtk_window_set_default_size` call, the icon call is inserted before `gtk_widget_show(GTK_WIDGET(window));`, or after the `GtkWindow* window = ...;` declaration. Previously the icon was skipped with "could not locate icon insertion point".
 - **Relative source images resolve against `--project-root`** — `foreground`, `background` and splash `image` paths no longer depend on the current directory. A missing source now exits non-zero before any native file is changed.
 

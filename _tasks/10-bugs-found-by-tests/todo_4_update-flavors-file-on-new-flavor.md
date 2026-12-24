@@ -1,3 +1,4 @@
+✅
 # 4. Update lib/flavors.dart when a flavor is added
 **Depends on:** None.
 ## Summary
@@ -6,9 +7,9 @@
 - lib/src/flavors/flavor_dart_generator.dart
 - test/flavors/flavor_dart_generator_test.dart
 ## Steps
-- [ ] Decide the policy: regenerate `flavors.dart` only while it still matches generated output, otherwise report the missing enum values to the user.
-- [ ] Implement it and add a test for a user-edited `flavors.dart`.
-- [ ] Keep the 200-line limit (the file is already 208 lines; see `03-file-size-refactors`).
+- [x] Decide the policy: regenerate `flavors.dart` only while it still matches generated output, otherwise report the missing enum values to the user.
+- [x] Implement it and add a test for a user-edited `flavors.dart`.
+- [x] Keep the 200-line limit (the file is already 208 lines; see `03-file-size-refactors`).
 ## Acceptance
 - Adding a flavor and re-running never leaves an entry point that references an undefined `Flavor` value.
 - `make verify` passes.

@@ -36,6 +36,12 @@ class FlavorFilesStep implements PipelineStep {
       }
     }
 
+    if (dartResult.missingEnumValues.isNotEmpty) {
+      logger.info(
+        '⚠ lib/flavors.dart was edited, so it was not updated. Add these '
+        'values to enum Flavor: ${dartResult.missingEnumValues.join(', ')}',
+      );
+    }
     final wrote = _launchJsonGenerator.generate(
       projectRoot,
       config.flavors.keys.toSet(),
