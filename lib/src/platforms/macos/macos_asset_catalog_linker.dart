@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import '../../shared/xcode/pbxproj_runner_reader.dart';
+
 /// Ensures `Assets.xcassets` is included in the Xcode Resources build phase.
 ///
 /// When migrating from a standalone `.icns` file to an asset catalog, the
@@ -76,82 +78,20 @@ class MacosAssetCatalogLinker {
     );
   }
 
-  /// Adds the build file ID to the Runner target's Resources build phase.
+  /// Adds the build file ID to the Runner (app) target's Resources phase.
   ///
-  /// Locates the PBXNativeTarget named "Runner", extracts its Resources
-  /// build phase ID, then inserts into that specific phase's files list.
+  /// The phase is resolved structurally (target -> buildPhases -> phase), so
+  /// RunnerTests and extension phases are never touched.
   String _addToResourcesBuildPhase(String content, String buildFileId) {
-    final phaseId = _findRunnerResourcesPhaseId(content);
-    if (phaseId == null) return content;
+    final phase = PbxprojRunnerReader(content).findRunnerResourcesPhase();
+    if (phase == null) return content;
 
-    // Find the exact position of this phase's definition and insert after
-    // its `files = (\n`. Uses indexOf for precision — regex with leading
-    // `\s+` and dotAll can match across unrelated whitespace boundaries.
-    final phaseHeader = '$phaseId /* Resources */ = {';
-    final headerIdx = content.indexOf(phaseHeader);
-    if (headerIdx == -1) return content;
-
-    // Find `files = (\n` within this phase block (search from headerIdx).
-    final filesPattern = RegExp(r'files = \(\s*\n');
-    final filesMatch = filesPattern.firstMatch(content.substring(headerIdx));
-    if (filesMatch == null) return content;
-
-    final insertionIdx = headerIdx + filesMatch.end;
     final insertion = '\t\t\t\t$buildFileId /* $_comment */,\n';
-    return content.substring(0, insertionIdx) +
-        insertion +
-        content.substring(insertionIdx);
-  }
-
-  /// Finds the PBXResourcesBuildPhase ID belonging to the Runner (app) target.
-  ///
-  /// Strategy: iterates PBXNativeTarget blocks, finds the one with
-  /// `productType = "com.apple.product-type.application"` (the main app),
-  /// then extracts its Resources build phase ID from the buildPhases list.
-  String? _findRunnerResourcesPhaseId(String content) {
-    // Split into individual native target blocks.
-    final blockPattern = RegExp(
-      r'(\w+) /\* .+? \*/ = \{\s*\n\s*isa = PBXNativeTarget;(.*?)\n\s*\};',
-      dotAll: true,
-    );
-
-    for (final blockMatch in blockPattern.allMatches(content)) {
-      final blockBody = blockMatch.group(2)!;
-
-      // Identify the app target (not test bundle, not extension).
-      if (!blockBody.contains(
-        'productType = "com.apple.product-type.application"',
-      )) {
-        continue;
-      }
-
-      // Extract buildPhases list from this target block.
-      final phasesMatch = RegExp(
-        r'buildPhases = \(\s*\n(.*?)\)',
-        dotAll: true,
-      ).firstMatch(blockBody);
-      if (phasesMatch == null) continue;
-
-      return _extractResourcesPhaseId(content, phasesMatch.group(1)!);
-    }
-
-    return null;
-  }
-
-  /// Given the buildPhases list content, finds the Resources phase ID.
-  String? _extractResourcesPhaseId(String content, String phasesListBody) {
-    final phaseIds = RegExp(
-      r'(\w+)\s*/\*',
-    ).allMatches(phasesListBody).map((m) => m.group(1)!).toList();
-
-    for (final id in phaseIds) {
-      final phasePattern = RegExp(
-        '$id /\\* Resources \\*/ = \\{.*?isa = PBXResourcesBuildPhase',
-        dotAll: true,
-      );
-      if (phasePattern.hasMatch(content)) return id;
-    }
-
-    return null;
+    // Insert on the line after `files = (`, or before `)` on one-line lists.
+    final nl = content.indexOf('\n', phase.filesOpenEnd);
+    final at = nl != -1 && nl < phase.filesCloseStart
+        ? nl + 1
+        : phase.filesCloseStart;
+    return content.substring(0, at) + insertion + content.substring(at);
   }
 }
