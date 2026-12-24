@@ -1,3 +1,4 @@
+✅
 # 6. Migrate macOS and iOS updaters
 
 **Depends on:** 4
@@ -15,11 +16,11 @@ Replace the `ASSETCATALOG_COMPILER_APPICON_NAME` regex edits with `setField` on 
 
 ## Steps
 
-- [ ] Migrate `macos_updater.dart`, scoped to the Runner target's build configurations only.
-- [ ] Migrate `ios_updater.dart` the same way.
-- [ ] Existing tests pass without modification. Add a multi-target test that checks RunnerTests and extension settings stay untouched.
-- [ ] No pbxproj regex left in either file. Both stay under 200 lines.
-- [ ] Tick the two boxes in the migration doc checklist.
+- [x] Migrate `macos_updater.dart`, scoped to the Runner target's build configurations only.
+- [x] Migrate `ios_updater.dart` the same way.
+- [x] Existing tests pass without modification. Add a multi-target test that checks RunnerTests and extension settings stay untouched.
+- [x] No pbxproj regex left in either file. Both stay under 200 lines.
+- [x] Tick the two boxes in the migration doc checklist.
 
 ## Acceptance
 

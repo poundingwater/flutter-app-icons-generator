@@ -8,13 +8,14 @@ import 'package:flutter_app_icons_generator/src/platforms/macos/macos_pbxproj_pa
 import 'package:flutter_app_icons_generator/src/platforms/macos/macos_scheme_generator.dart';
 import 'package:flutter_app_icons_generator/src/platforms/macos/macos_xcconfig_generator.dart';
 import 'package:flutter_app_icons_generator/src/shared/podfile/podfile_flavor_patcher.dart';
+import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_app_icon_setting.dart';
 
 /// Updates the macOS Xcode project for icon generation.
 ///
 /// For non-flavor builds:
 /// 1. Removes legacy `.icns`-based icon setups (file and pbxproj refs).
 /// 2. Ensures `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon` is present in
-///    the Xcode project build settings.
+///    the Runner target's build settings.
 /// 3. Ensures `Assets.xcassets` is in the Resources build phase.
 ///
 /// The asset catalog approach (individual PNGs in `.appiconset`) is the
@@ -27,11 +28,6 @@ import 'package:flutter_app_icons_generator/src/shared/podfile/podfile_flavor_pa
 /// 3. Clones existing build configurations with flavor suffixes so
 ///    `flutter run --flavor <name> -d macos` works out of the box.
 class MacosUpdater implements PlatformUpdater {
-  /// Regex matching any `ASSETCATALOG_COMPILER_APPICON_NAME = <value>;` line.
-  static final RegExp _settingPattern = RegExp(
-    r'ASSETCATALOG_COMPILER_APPICON_NAME\s*=\s*[^;]+;',
-  );
-
   /// Handles detection and removal of legacy `.icns` icon artifacts.
   final MacosLegacyIconCleaner _legacyCleaner = MacosLegacyIconCleaner();
 
@@ -56,34 +52,9 @@ class MacosUpdater implements PlatformUpdater {
     // When running with flavors, configureFlavors() handles everything.
     if (flavorName != null) return;
 
-    var content = file.readAsStringSync();
-    const expectedSetting = 'ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon';
-
-    if (content.contains('$expectedSetting;')) return;
-
-    if (_settingPattern.hasMatch(content)) {
-      content = content.replaceAll(_settingPattern, '$expectedSetting;');
-    } else {
-      // No existing setting found — inject it into all build settings blocks
-      // for the Runner target.
-      content = _injectAppIconSetting(content, expectedSetting);
-    }
-
-    file.writeAsStringSync(content);
-  }
-
-  /// Injects the `ASSETCATALOG_COMPILER_APPICON_NAME` build setting into
-  /// existing buildSettings blocks that don't already have it.
-  ///
-  /// This covers the case where a legacy project never had this setting
-  /// (relying solely on `.icns` + `CFBundleIconFile`).
-  String _injectAppIconSetting(String content, String setting) {
-    // Match `buildSettings = {` and inject after the opening brace.
-    // Only targets blocks for the Runner native target by limiting scope.
-    final pattern = RegExp(r'(buildSettings = \{)\n');
-    return content.replaceAllMapped(pattern, (match) {
-      return '${match.group(1)}\n\t\t\t\t$setting;\n';
-    });
+    // Runner target only: RunnerTests and extensions keep their settings.
+    // Legacy projects that never had the setting get it added.
+    const PbxprojAppIconSetting(addIfMissing: true).apply(pbxprojPath);
   }
 
   /// Configures macOS for all flavors at once.

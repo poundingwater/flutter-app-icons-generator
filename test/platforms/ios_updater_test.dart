@@ -78,29 +78,23 @@ void main() {
       }
     });
 
-    test(
-      'leaves the icon name of an extension target alone',
-      () async {
-        project.deleteSync(recursive: true);
-        project = FixtureLoader.createProject(iosPbxproj: 'with_extension');
-        pbxprojFile().writeAsStringSync(
-          pbxprojFile().readAsStringSync().replaceAll(
-            '$icon = AppIcon;',
-            '$icon = ExtensionIcon;',
-          ),
-        );
+    test('leaves the icon name of an extension target alone', () async {
+      project.deleteSync(recursive: true);
+      project = FixtureLoader.createProject(iosPbxproj: 'with_extension');
+      pbxprojFile().writeAsStringSync(
+        pbxprojFile().readAsStringSync().replaceAll(
+          '$icon = AppIcon;',
+          '$icon = ExtensionIcon;',
+        ),
+      );
 
-        await updater.update(project.path);
+      await updater.update(project.path);
 
-        expect(
-          pbxproj().setting('ShareExtension', 'Debug', icon),
-          'ExtensionIcon',
-        );
-      },
-      skip:
-          'Known bug: update() replaces the setting in every target. '
-          'See _tasks/10-bugs-found-by-tests.',
-    );
+      expect(
+        pbxproj().setting('ShareExtension', 'Debug', icon),
+        'ExtensionIcon',
+      );
+    });
 
     test('does nothing when the project does not exist', () async {
       pbxprojFile().deleteSync();

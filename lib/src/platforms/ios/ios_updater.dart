@@ -6,6 +6,7 @@ import 'package:flutter_app_icons_generator/src/platforms/ios/ios_pbxproj_patche
 import 'package:flutter_app_icons_generator/src/platforms/ios/ios_scheme_generator.dart';
 import 'package:flutter_app_icons_generator/src/platforms/ios/ios_xcconfig_generator.dart';
 import 'package:flutter_app_icons_generator/src/shared/podfile/podfile_flavor_patcher.dart';
+import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_app_icon_setting.dart';
 
 /// Updates the iOS Xcode project for icon generation.
 ///
@@ -19,11 +20,6 @@ import 'package:flutter_app_icons_generator/src/shared/podfile/podfile_flavor_pa
 /// 3. Clones existing build configurations with flavor suffixes so
 ///    `flutter run --flavor <name>` works out of the box.
 class IosUpdater implements PlatformUpdater {
-  /// Regex matching any `ASSETCATALOG_COMPILER_APPICON_NAME = <value>;` line.
-  static final RegExp _settingPattern = RegExp(
-    r'ASSETCATALOG_COMPILER_APPICON_NAME\s*=\s*[^;]+;',
-  );
-
   @override
   Future<void> update(String projectRoot, {String? flavorName}) async {
     final pbxprojPath = '$projectRoot/ios/Runner.xcodeproj/project.pbxproj';
@@ -34,15 +30,8 @@ class IosUpdater implements PlatformUpdater {
     // When running with flavors, configureFlavors() handles everything.
     if (flavorName != null) return;
 
-    var content = file.readAsStringSync();
-    const expectedSetting = 'ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon';
-
-    if (content.contains('$expectedSetting;')) return;
-
-    if (_settingPattern.hasMatch(content)) {
-      content = content.replaceAll(_settingPattern, '$expectedSetting;');
-      file.writeAsStringSync(content);
-    }
+    // Runner target only: RunnerTests and extensions keep their settings.
+    const PbxprojAppIconSetting().apply(pbxprojPath);
   }
 
   /// Configures iOS for all flavors at once.
