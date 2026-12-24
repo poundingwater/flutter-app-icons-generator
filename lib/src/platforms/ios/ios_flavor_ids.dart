@@ -1,3 +1,14 @@
+/// Build modes cloned for every flavor.
+const iosFlavorModes = ['Debug', 'Release', 'Profile'];
+
+/// `PBXFileReference` fields of the xcconfig for [mode] and [flavor].
+Map<String, Object> iosXcconfigFields(String mode, String flavor) => {
+  'lastKnownFileType': 'text.xcconfig',
+  'name': '$mode-$flavor.xcconfig',
+  'path': 'Flutter/$mode-$flavor.xcconfig',
+  'sourceTree': 'SOURCE_ROOT',
+};
+
 /// Deterministic pbxproj IDs for all artifacts of a single flavor.
 class IosFlavorIds {
   /// Derives all IDs for [flavor].
@@ -57,4 +68,25 @@ class IosFlavorIds {
             '${h3.toRadixString(16).padLeft(8, '0')}'
         .toUpperCase();
   }
+
+  /// ID of the cloned PBXProject configuration for [mode].
+  String project(String mode) => switch (mode) {
+    'Debug' => projectDebug,
+    'Release' => projectRelease,
+    _ => projectProfile,
+  };
+
+  /// ID of the cloned Runner target configuration for [mode].
+  String target(String mode) => switch (mode) {
+    'Debug' => targetDebug,
+    'Release' => targetRelease,
+    _ => targetProfile,
+  };
+
+  /// ID of the xcconfig `PBXFileReference` for [mode].
+  String xcconfigRef(String mode) => switch (mode) {
+    'Debug' => debugXcconfigRef,
+    'Release' => releaseXcconfigRef,
+    _ => profileXcconfigRef,
+  };
 }

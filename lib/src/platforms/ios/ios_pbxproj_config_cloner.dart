@@ -1,156 +1,120 @@
 import 'package:flutter_app_icons_generator/src/platforms/ios/ios_flavor_ids.dart';
+import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_file.dart';
+import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_object.dart';
+import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_value_writer.dart';
 
-/// Clones existing XCBuildConfiguration entries for a flavor.
+/// Clones the Debug/Release/Profile `XCBuildConfiguration`s of the project
+/// and of the Runner target for one flavor, and registers the clones in
+/// their `XCConfigurationList`s.
 class IosPbxprojConfigCloner {
-  /// Clones the Debug/Release/Profile configs of the `Runner` [listType]
-  /// (`PBXProject` or `PBXNativeTarget`) and appends them to the
-  /// XCBuildConfiguration section.
-  String cloneList(
-    String content,
-    String flavorName,
-    IosFlavorIds ids, {
-    required String listType,
-  }) {
-    final isProject = listType == 'PBXProject';
-    final listMatch = RegExp(
-      r'\/\* Build configuration list for ' +
-          listType +
-          r' "Runner" \*\/ = \{[^}]*?buildConfigurations = \(\s*([^)]+)\)',
-      dotAll: true,
-    ).firstMatch(content);
-    if (listMatch == null) return content;
-    final configIds = extractConfigIds(listMatch.group(1)!);
-    final newIds = {
-      'Debug': isProject ? ids.projectDebug : ids.targetDebug,
-      'Release': isProject ? ids.projectRelease : ids.targetRelease,
-      'Profile': isProject ? ids.projectProfile : ids.targetProfile,
-    };
-    final refs = {
-      'Debug': ids.debugXcconfigRef,
-      'Release': ids.releaseXcconfigRef,
-      'Profile': ids.profileXcconfigRef,
-    };
-    final newConfigs = StringBuffer();
-    for (final mode in const ['Debug', 'Release', 'Profile']) {
-      final sourceId = configIds[mode];
-      if (sourceId == null) continue;
-      final cloned = cloneConfig(
-        content,
-        sourceId,
-        '$mode-$flavorName',
-        newIds[mode]!,
-        baseConfigRef: refs[mode]!,
-        xcconfigName: '$mode-$flavorName.xcconfig',
-      );
-      if (cloned != null) newConfigs.writeln(cloned);
+  /// Creates a cloner that edits [pbx].
+  IosPbxprojConfigCloner(this.pbx);
+
+  /// The project being edited.
+  final PbxprojFile pbx;
+
+  /// Settings the flavor xcconfig must control. A value in the pbxproj
+  /// overrides the xcconfig, so the clones must not carry them.
+  static const _xcconfigControlled = {
+    'ASSETCATALOG_COMPILER_APPICON_NAME',
+    'PRODUCT_BUNDLE_IDENTIFIER',
+  };
+
+  /// Clones the project and Runner target configurations for [flavor].
+  void clone(String flavor, IosFlavorIds ids) {
+    final project = pbx.section('PBXProject').firstOrNull;
+    final target = pbx.findNativeTarget();
+    if (project != null) {
+      _cloneList(project, flavor, ids, ids.project);
     }
-    if (newConfigs.isEmpty) return content;
-    return content.replaceFirst(
-      '/* End XCBuildConfiguration section */',
-      '$newConfigs/* End XCBuildConfiguration section */',
-    );
+    if (target != null) {
+      _cloneList(target, flavor, ids, ids.target);
+    }
   }
 
-  /// Clones a single XCBuildConfiguration entry, replacing its ID, name,
-  /// and setting the baseConfigurationReference.
-  String? cloneConfig(
-    String content,
-    String sourceId,
-    String newName,
-    String newId, {
-    required String baseConfigRef,
-    required String xcconfigName,
-  }) {
-    // Extract the full configuration block for the source ID.
-    // Pattern: <id> /* Name */ = {\n ... \n\t\t};
-    final blockPattern = RegExp(
-      '\\s*$sourceId /\\*[^*]*\\*/ = \\{(.*?)\\n\\t\\t\\};',
-      dotAll: true,
-    );
-    final match = blockPattern.firstMatch(content);
-    if (match == null) return null;
-
-    var block = match.group(0)!;
-
-    // Replace the ID.
-    block = block.replaceFirst(sourceId, newId);
-
-    // Replace the comment after the ID.
-    block = block.replaceFirst(RegExp(r'/\*[^*]*\*/'), '/* $newName */');
-
-    // Replace or add baseConfigurationReference.
-    if (block.contains('baseConfigurationReference')) {
-      block = block.replaceFirst(
-        RegExp(r'baseConfigurationReference = [^;]+;'),
-        'baseConfigurationReference = $baseConfigRef /* $xcconfigName */;',
-      );
-    } else {
-      // Insert after "isa = XCBuildConfiguration;"
-      block = block.replaceFirst(
-        'isa = XCBuildConfiguration;',
-        'isa = XCBuildConfiguration;\n'
-            '\t\t\tbaseConfigurationReference = $baseConfigRef /* $xcconfigName */;',
+  void _cloneList(
+    PbxObject owner,
+    String flavor,
+    IosFlavorIds ids,
+    String Function(String mode) newId,
+  ) {
+    final list = _configList(owner);
+    if (list == null) return;
+    final listId = list.id;
+    final sources = {
+      for (final c in _configs(list)) ?pbx.getField(c, 'name'): c,
+    };
+    for (final mode in iosFlavorModes) {
+      final source = sources[mode];
+      if (source == null) continue;
+      final id = newId(mode);
+      final name = '$mode-$flavor';
+      pbx.addObject(
+        isa: 'XCBuildConfiguration',
+        id: id,
+        comment: name,
+        fields: _clonedFields(
+          source,
+          name,
+          PbxRef(ids.xcconfigRef(mode), '$name.xcconfig'),
+        ),
       );
     }
-
-    // Remove settings that should be controlled by the xcconfig.
-    // Build settings in pbxproj override xcconfig values, so these must
-    // be removed for the flavor xcconfig to take effect.
-    block = block.replaceAll(
-      RegExp(r'\n\s*ASSETCATALOG_COMPILER_APPICON_NAME = [^;]+;'),
-      '',
-    );
-    block = block.replaceAll(
-      RegExp(r'\n\s*PRODUCT_BUNDLE_IDENTIFIER = [^;]+;'),
-      '',
-    );
-
-    // Replace the configuration name — the standalone `name = ...;` field.
-    // This is distinct from PRODUCT_NAME, MARKETING_VERSION etc. because
-    // it appears as just `name` (no prefix) at the end of the block.
-    // We search from the end of the block to avoid matching buildSettings fields.
-    final nameQuotedPattern = RegExp(r'\n(\t+)name = "[^"]*";\n');
-    final nameUnquotedPattern = RegExp(r'\n(\t+)name = \w+;\n');
-
-    // Find the LAST occurrence (which is the config name, not a buildSetting).
-    final quotedMatches = nameQuotedPattern.allMatches(block).toList();
-    final unquotedMatches = nameUnquotedPattern.allMatches(block).toList();
-
-    if (quotedMatches.isNotEmpty) {
-      final lastMatch = quotedMatches.last;
-      final indent = lastMatch.group(1)!;
-      block =
-          '${block.substring(0, lastMatch.start)}\n${indent}name = "$newName";\n${block.substring(lastMatch.end)}';
-    } else if (unquotedMatches.isNotEmpty) {
-      final lastMatch = unquotedMatches.last;
-      final indent = lastMatch.group(1)!;
-      block =
-          '${block.substring(0, lastMatch.start)}\n${indent}name = "$newName";\n${block.substring(lastMatch.end)}';
+    // Same order as before the migration: Debug, Profile, Release.
+    for (final mode in const ['Debug', 'Profile', 'Release']) {
+      if (sources[mode] == null) continue;
+      final fresh = pbx.objectById(listId)!;
+      pbx.addToArrayField(
+        fresh,
+        'buildConfigurations',
+        newId(mode),
+        comment: '$mode-$flavor',
+      );
     }
-
-    return block;
   }
 
-  /// Extracts config name → ID mapping from a configuration list body.
-  ///
-  /// Input looks like:
-  /// ```
-  /// 97C147031CF9000F007C117D /* Debug */,
-  /// 97C147041CF9000F007C117D /* Release */,
-  /// ```
-  Map<String, String> extractConfigIds(String listBody) {
-    final result = <String, String>{};
-    final pattern = RegExp(r'(\w+)\s*/\*\s*(\w+)\s*\*/');
-
-    for (final match in pattern.allMatches(listBody)) {
-      final id = match.group(1)!;
-      final name = match.group(2)!;
-      // Only capture base configs (Debug, Release, Profile), not flavor ones.
-      if (name == 'Debug' || name == 'Release' || name == 'Profile') {
-        result[name] = id;
+  Map<String, Object> _clonedFields(
+    PbxObject source,
+    String name,
+    PbxRef baseConfig,
+  ) {
+    final fields = <String, Object>{'baseConfigurationReference': baseConfig};
+    for (final entry in source.fields.entries) {
+      final key = entry.key;
+      if (const {'isa', 'baseConfigurationReference', 'name'}.contains(key)) {
+        continue;
+      }
+      final value = _plain(entry.value);
+      if (key == 'buildSettings' && value is Map<String, Object>) {
+        fields[key] = {
+          for (final s in value.entries)
+            if (!_xcconfigControlled.contains(s.key)) s.key: s.value,
+        };
+      } else {
+        fields[key] = value;
       }
     }
-
-    return result;
+    fields['name'] = name;
+    return fields;
   }
+
+  PbxObject? _configList(PbxObject owner) {
+    final id = pbx.getField(owner, 'buildConfigurationList');
+    return id == null ? null : pbx.objectById(id);
+  }
+
+  List<PbxObject> _configs(PbxObject list) {
+    final ids = list.fields['buildConfigurations'];
+    if (ids is! PbxArray) return const [];
+    return [
+      for (final i in ids.items)
+        if (i is PbxString) ?pbx.objectById(i.value),
+    ];
+  }
+
+  Object _plain(PbxValue v) => switch (v) {
+    PbxString() => v.value,
+    PbxArray() => [for (final i in v.items) _plain(i)],
+    PbxDict() => {for (final e in v.entries.entries) e.key: _plain(e.value)},
+  };
 }

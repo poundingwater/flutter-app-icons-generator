@@ -1,51 +1,37 @@
+import 'package:flutter_app_icons_generator/src/platforms/ios/ios_flavor_ids.dart';
+import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_file.dart';
+import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_value_writer.dart';
+
 /// Rewrites existing flavor xcconfig references in `project.pbxproj`.
 class IosXcconfigReferenceUpdater {
-  /// Updates existing flavor configuration file references in `project.pbxproj`
-  /// to use the new `[Mode]-[Flavor].xcconfig` naming scheme.
-  String update(String content, String flavorName) {
-    final modes = ['Debug', 'Release', 'Profile'];
+  /// Renames xcconfig references of flavors that already have configurations
+  /// to the `[Mode]-[Flavor].xcconfig` naming scheme.
+  void update(PbxprojFile pbx, String flavor) {
+    for (final mode in iosFlavorModes) {
+      final name = '$mode-$flavor';
+      final configs = pbx
+          .section('XCBuildConfiguration')
+          .where((c) => pbx.getField(c, 'name') == name)
+          .map((c) => c.id)
+          .toList();
+      final refId = configs
+          .map((id) => pbx.getField(pbx.objectById(id)!, _baseRef))
+          .nonNulls
+          .firstOrNull;
+      if (refId == null) continue;
 
-    for (final mode in modes) {
-      final configPattern = RegExp(
-        [
-          r'\w+\s*/\*\s*',
-          mode,
-          '-',
-          flavorName,
-          r'\s*\*/\s*=\s*\{[^}]*?baseConfigurationReference\s*=\s*(\w+)\s*/\*([^*]*)\*/\s*;',
-        ].join(),
-        dotAll: true,
-      );
-
-      final matches = configPattern.allMatches(content);
-      if (matches.isEmpty) continue;
-
-      final refId = matches.first.group(1)!;
-
-      // Update baseConfigurationReference comments to the new name format
-      content = content.replaceAllMapped(
-        RegExp(
-          r'baseConfigurationReference\s*=\s*' +
-              refId +
-              r'\s*/\*([^*]*)\*/\s*;',
-        ),
-        (match) =>
-            'baseConfigurationReference = $refId /* $mode-$flavorName.xcconfig */;',
-      );
-
-      // Find and update the PBXFileReference line to point to the new filename and path
-      final fileRefPattern = RegExp(
-        refId + r'\s*/\*[^*]*\*/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]+?\};',
-      );
-
-      if (fileRefPattern.hasMatch(content)) {
-        content = content.replaceFirst(
-          fileRefPattern,
-          '$refId /* $mode-$flavorName.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "$mode-$flavorName.xcconfig"; path = "Flutter/$mode-$flavorName.xcconfig"; sourceTree = SOURCE_ROOT; };',
-        );
+      for (final id in configs) {
+        final config = pbx.objectById(id)!;
+        if (pbx.getField(config, _baseRef) != refId) continue;
+        pbx.setField(config, _baseRef, PbxRef(refId, '$name.xcconfig'));
+      }
+      final fileRef = pbx.objectById(refId);
+      if (fileRef == null || fileRef.isa != 'PBXFileReference') continue;
+      for (final field in iosXcconfigFields(mode, flavor).entries) {
+        pbx.setField(pbx.objectById(refId)!, field.key, field.value);
       }
     }
-
-    return content;
   }
+
+  static const _baseRef = 'baseConfigurationReference';
 }
