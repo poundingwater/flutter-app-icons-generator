@@ -1,3 +1,4 @@
+✅
 # 1. Split pipeline_runner.dart
 
 **Depends on:** 02-tests-and-fixtures/todo_2, 02-tests-and-fixtures/todo_3
@@ -15,10 +16,10 @@
 
 ## Steps
 
-- [ ] Define the `PipelineStep` interface.
-- [ ] Extract each responsibility to its own class.
-- [ ] Reduce `PipelineRunner.run` to sequencing steps and mapping results to an exit code.
-- [ ] Touch tests only for imports.
+- [x] Define the `PipelineStep` interface.
+- [x] Extract each responsibility to its own class.
+- [x] Reduce `PipelineRunner.run` to sequencing steps and mapping results to an exit code.
+- [x] Touch tests only for imports.
 
 ## Acceptance
 
