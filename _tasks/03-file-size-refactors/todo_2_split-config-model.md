@@ -1,4 +1,4 @@
-# 2. Split config_model.dart
+✅ # 2. Split config_model.dart
 
 **Depends on:** 02-tests-and-fixtures/todo_3
 
@@ -14,10 +14,10 @@
 
 ## Steps
 
-- [ ] Move `AppIconsConfig`, `IconConfig`, `PlatformIconConfig`, `ResolvedIconConfig`, `BackgroundImage`/`BackgroundColor` (with their base `BackgroundConfig`), `SplashConfig` and `SourceImage` to `config/models/`.
-- [ ] Move `_mapHash` to a shared helper in the same folder.
-- [ ] Leave `config_model.dart` as `export` lines only.
-- [ ] Run `config_roundtrip_test.dart`.
+- [x] Move `AppIconsConfig`, `IconConfig`, `PlatformIconConfig`, `ResolvedIconConfig`, `BackgroundImage`/`BackgroundColor` (with their base `BackgroundConfig`), `SplashConfig` and `SourceImage` to `config/models/`.
+- [x] Move `_mapHash` to a shared helper in the same folder.
+- [x] Leave `config_model.dart` as `export` lines only.
+- [x] Run `config_roundtrip_test.dart`.
 
 ## Acceptance
 
