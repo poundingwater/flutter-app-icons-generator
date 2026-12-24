@@ -11,7 +11,7 @@ A Dart CLI tool that generates platform-specific app icons and native splash scr
 - **Language:** Dart (SDK ^3.11.0)
 - **Type:** CLI executable (pub package)
 - **Dependencies:** `args`, `image`, `xml`, `yaml`
-- **Dev Dependencies:** `test`, `mockito`, `glados` (property-based testing), `build_runner`
+- **Dev Dependencies:** `test`, `glados` (property-based testing)
 - **Supported Platforms:** Android, iOS, macOS, Linux, Windows, Web
 
 ---
@@ -123,7 +123,7 @@ This project follows a **layered module architecture** with platform-specific ge
 - **Unit tests** mirror the `lib/src/` structure under `test/`.
 - **Property-based tests** use the `glados` package for fuzz/generative testing.
 - **Integration tests** live in `test/integration/` and test full pipeline runs.
-- **Mocking** uses `mockito` for interface-based test doubles.
+- **Test doubles:** Use hand-written fakes for interface-based test doubles.
 - **Idempotency:** Running the tool twice must produce identical files.
 - **Fixtures:** Native-file tests use fixtures from `test/fixtures/`. Fixture files are exempt from the 200-line limit.
 
@@ -166,7 +166,6 @@ make test            # Run all tests
 make get             # Install dependencies
 make format          # Auto-format code
 make build           # Compile executable
-make generate        # Run build_runner code generation
 make publish-dry-run # Validate package for pub.dev
 ```
 

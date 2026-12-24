@@ -18,4 +18,3 @@ coverage/
 
 # Generated
 *.g.dart
-*.mocks.dart
