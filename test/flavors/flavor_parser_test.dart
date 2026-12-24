@@ -157,18 +157,12 @@ void main() {
 
   group('flavor names as Dart identifiers', () {
     for (final name in ['my-flavor', '1st', 'class', 'with space']) {
-      test(
-        'rejects "$name"',
-        () {
-          expect(
-            () => parse('flavors:\n${flavor('"$name"')}'),
-            throwsA(isA<ConfigParseException>()),
-          );
-        },
-        skip:
-            'Known gap: flavor names are not validated. '
-            'See _tasks/10-bugs-found-by-tests/todo_2.',
-      );
+      test('rejects "$name"', () {
+        expect(
+          () => parse('flavors:\n${flavor('"$name"')}'),
+          throwsA(isA<ConfigParseException>()),
+        );
+      });
     }
   });
 }

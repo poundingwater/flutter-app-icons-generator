@@ -1,3 +1,4 @@
+✅
 # 2. Validate flavor names
 **Depends on:** None.
 ## Summary
@@ -7,9 +8,9 @@
 - lib/src/config/config_validator.dart
 - test/flavors/flavor_parser_test.dart
 ## Steps
-- [ ] Reject flavor names that do not match `^[a-z][a-zA-Z0-9]*$` with a `ConfigParseException` that names the flavor.
-- [ ] Reject names that are Dart reserved words (`default`, `class`, ...).
-- [ ] Remove the `skip:` from the matching tests in `flavor_parser_test.dart`.
+- [x] Reject flavor names that do not match `^[a-z][a-zA-Z0-9]*$` with a `ConfigParseException` that names the flavor.
+- [x] Reject names that are Dart reserved words (`default`, `class`, ...).
+- [x] Remove the `skip:` from the matching tests in `flavor_parser_test.dart`.
 ## Acceptance
 - Invalid names fail at config parsing with a clear message.
 - `make verify` passes.

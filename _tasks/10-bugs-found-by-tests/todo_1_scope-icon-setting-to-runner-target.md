@@ -1,3 +1,5 @@
+✅
+
 # 1. Scope the iOS icon setting to the Runner target
 **Depends on:** 07-pbxproj-structural-parsing
 ## Summary
@@ -7,9 +9,9 @@
 - test/platforms/ios_updater_test.dart
 - test/fixtures/variants/ios/with_extension.pbxproj
 ## Steps
-- [ ] Edit the setting only in the build configurations of the `Runner` native target, using the structural pbxproj parser (no new regex on pbxproj).
-- [ ] Remove the `skip:` from the test "leaves the icon name of an extension target alone".
-- [ ] Check `MacosUpdater` for the same problem and fix it the same way.
+- [x] Edit the setting only in the build configurations of the `Runner` native target, using the structural pbxproj parser (no new regex on pbxproj).
+- [x] Remove the `skip:` from the test "leaves the icon name of an extension target alone".
+- [x] Check `MacosUpdater` for the same problem and fix it the same way.
 ## Acceptance
 - The un-skipped test passes.
 - `make verify` passes.

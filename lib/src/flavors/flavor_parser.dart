@@ -1,5 +1,6 @@
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 import 'package:flutter_app_icons_generator/src/flavors/flavor_model.dart';
+import 'package:flutter_app_icons_generator/src/flavors/flavor_name_validator.dart';
 import 'package:flutter_app_icons_generator/src/shared/exceptions.dart';
 import 'package:yaml/yaml.dart';
 
@@ -23,6 +24,10 @@ class FlavorParser {
 
     for (final entry in flavorsNode.entries) {
       final flavorName = entry.key.toString();
+      final nameProblems = FlavorNameValidator.findProblems([flavorName]);
+      if (nameProblems.isNotEmpty) {
+        throw ConfigParseException(nameProblems.first);
+      }
       final flavorData = entry.value;
 
       if (flavorData is! YamlMap) {
