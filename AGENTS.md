@@ -135,6 +135,7 @@ This project follows a **layered module architecture** with platform-specific ge
 - **pbxproj files:** Use the structural parser in `lib/src/shared/xcode/` (once migrated). Until then, existing regex-based code is legacy — do not extend it, do not add new regex-based pbxproj modifications.
 - **Interim rule:** Bug fixes in existing pbxproj patchers are allowed. New regex operations are not.
 - **New pbxproj work:** If a task requires modifying `project.pbxproj`, implement the structural parser first (see `_tasks/07-pbxproj-structural-parsing/migrate-pbxproj-to-structural-parsing.md`).
+- **Accepted regex exceptions (text patches, idempotency-tested):** HTML (`web/index.html`), Ruby (`Podfile`), C++ (`my_application.cc`), `.rc` (`Runner.rc`), Gradle, Dart. See `_tasks/06-structured-file-hardening/todo_2_audit-remaining-regex-use.md`.
 - **Rationale:** pbxproj is a NeXTSTEP ASCII plist with nested blocks and multiple targets. Regex cannot reliably scope to the correct target/section and has caused wrong-target insertion bugs.
 
 ---
