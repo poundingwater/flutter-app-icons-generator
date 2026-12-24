@@ -69,9 +69,9 @@ library;
 import 'package:flutter_app_icons_generator/flutter_app_icons_generator.dart';
 
 Future<void> main() async {
-  // Programmatic usage (typically you just use the CLI):
-  final runner = CliRunner();
-  final exitCode = await runner.run(['--verbose']);
+  // The CLI is the primary interface. The library exposes the config model
+  // for programmatic use, for example to inspect a project's configuration.
+  final config = await const YamlConfigParser().parse('.');
   // ignore: avoid_print, example output for readers.
-  print('Exit code: $exitCode');
+  print('Platforms: ${config.platforms.map((p) => p.name).join(', ')}');
 }

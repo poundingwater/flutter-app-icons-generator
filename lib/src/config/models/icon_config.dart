@@ -53,8 +53,8 @@ class IconConfig {
 
   /// Resolves the effective icon config for a given [platform].
   ///
-  /// Delegates to [ConfigResolver] for intelligent hierarchical fallback.
-  /// Kept for backward compatibility; prefer [ConfigResolver.resolve] directly.
+  /// Delegates to `ConfigResolver` for intelligent hierarchical fallback.
+  /// Kept for backward compatibility; prefer `ConfigResolver.resolve` directly.
   ResolvedIconConfig resolve(Platform platform) {
     // Inline import would be circular; replicate the cascade logic here
     // for backward compat. New code should use ConfigResolver.resolve().
