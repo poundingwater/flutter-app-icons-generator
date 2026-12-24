@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter_app_icons_generator/src/core/platform_updater.dart';
+import 'package:flutter_app_icons_generator/src/core/flavor_aware_updater.dart';
 import 'package:flutter_app_icons_generator/src/flavors/flavor_model.dart';
 import 'package:flutter_app_icons_generator/src/platforms/android/android_gradle_groovy_patcher.dart';
 import 'package:flutter_app_icons_generator/src/platforms/android/android_gradle_kts_patcher.dart';
@@ -10,7 +10,7 @@ import 'package:flutter_app_icons_generator/src/platforms/android/android_manife
 /// Ensures the `AndroidManifest.xml` references `@mipmap/ic_launcher`
 /// as the application icon after icon generation, and configures
 /// `productFlavors` in `build.gradle.kts` when flavors are used.
-class AndroidUpdater implements PlatformUpdater {
+class AndroidUpdater implements FlavorAwareUpdater {
   static const _manifestUpdater = AndroidManifestUpdater();
   static const _ktsPatcher = AndroidGradleKtsPatcher();
   static const _groovyPatcher = AndroidGradleGroovyPatcher();
@@ -33,6 +33,12 @@ class AndroidUpdater implements PlatformUpdater {
       manifestFile.writeAsStringSync(updatedContent);
     }
   }
+
+  @override
+  Future<void> configureFlavors(
+    String projectRoot,
+    Map<String, FlavorConfig> flavors,
+  ) => configureProductFlavors(projectRoot, flavors);
 
   /// Configures `productFlavors` in `build.gradle.kts` for all flavors.
   ///

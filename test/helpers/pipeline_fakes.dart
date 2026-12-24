@@ -1,8 +1,9 @@
 import 'package:flutter_app_icons_generator/src/cli/logger.dart';
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
+import 'package:flutter_app_icons_generator/src/core/flavor_aware_updater.dart';
 import 'package:flutter_app_icons_generator/src/core/icon_generator.dart';
-import 'package:flutter_app_icons_generator/src/core/platform_updater.dart';
 import 'package:flutter_app_icons_generator/src/core/splash_generator.dart';
+import 'package:flutter_app_icons_generator/src/flavors/flavor_model.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 
 /// Records every call so tests can assert what the pipeline did.
@@ -19,8 +20,16 @@ class FakeIconGenerator implements IconGenerator {
   }
 }
 
-class FakeUpdater implements PlatformUpdater {
+class FakeUpdater implements FlavorAwareUpdater {
   final calls = <String>[];
+
+  @override
+  Future<void> configureFlavors(
+    String projectRoot,
+    Map<String, FlavorConfig> flavors,
+  ) async {
+    calls.add('configureFlavors:${flavors.keys.join(",")}');
+  }
 
   @override
   Future<void> update(String projectRoot, {String? flavorName}) async {

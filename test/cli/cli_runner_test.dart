@@ -2,7 +2,6 @@ import 'dart:io' hide Platform;
 
 import 'package:flutter_app_icons_generator/src/cli/cli_runner.dart';
 import 'package:flutter_app_icons_generator/src/core/icon_generator.dart';
-import 'package:flutter_app_icons_generator/src/platforms/android/android_updater.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 import 'package:test/test.dart';
 
@@ -111,18 +110,9 @@ void main() {
         'platforms:\n  - android\n',
       );
 
-      // PipelineRunner casts the Android updater to AndroidUpdater when
-      // flavors are set (see _tasks/10-bugs-found-by-tests), so use the real one.
-      final withRealUpdater = CliRunner(
-        iconGenerators: {Platform.android: icons},
-        platformUpdaters: {Platform.android: AndroidUpdater()},
-        splashGenerators: {Platform.android: FakeSplashGenerator()},
-        promptOverride: () => 'y',
-      );
-
-      expect(await withRealUpdater.run(['-p', root.path]), 0);
-
+      expect(await runner().run(['-p', root.path]), 0);
       expect(icons.calls, ['icon:dev', 'icon:prod']);
+      expect(updater.calls.last, 'configureFlavors:dev,prod');
     });
 
     test('returns 1 when a platform generator throws', () async {

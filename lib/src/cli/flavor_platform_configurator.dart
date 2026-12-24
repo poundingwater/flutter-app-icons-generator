@@ -1,8 +1,6 @@
 import 'package:flutter_app_icons_generator/src/cli/pipeline_step.dart';
+import 'package:flutter_app_icons_generator/src/core/flavor_aware_updater.dart';
 import 'package:flutter_app_icons_generator/src/core/platform_updater.dart';
-import 'package:flutter_app_icons_generator/src/platforms/android/android_updater.dart';
-import 'package:flutter_app_icons_generator/src/platforms/ios/ios_updater.dart';
-import 'package:flutter_app_icons_generator/src/platforms/macos/macos_updater.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 
 /// Configures platform-level flavor settings (build.gradle.kts, Xcode schemes,
@@ -13,63 +11,38 @@ class FlavorPlatformConfigurator implements PipelineStep {
 
   final Map<Platform, PlatformUpdater> _platformUpdaters;
 
+  /// Platforms that need native flavor configuration, with log messages.
+  static const _platforms = <Platform, ({String done, String failed})>{
+    Platform.android: (
+      done: 'Configured Android productFlavors in build.gradle.kts',
+      failed: 'Failed to configure productFlavors',
+    ),
+    Platform.ios: (
+      done: 'Configured iOS xcconfigs and schemes for flavors',
+      failed: 'Failed to configure iOS flavor settings',
+    ),
+    Platform.macos: (
+      done: 'Configured macOS xcconfigs and schemes for flavors',
+      failed: 'Failed to configure macOS flavor settings',
+    ),
+  };
+
   @override
   Future<void> run(PipelineContext context) async {
     final config = context.config;
-    final projectRoot = context.projectRoot;
     final logger = context.logger;
     if (config.flavors.isEmpty) return;
 
-    if (config.platforms.contains(Platform.android)) {
+    for (final entry in _platforms.entries) {
+      final platform = entry.key;
+      if (!config.platforms.contains(platform)) continue;
+      final updater = _platformUpdaters[platform];
+      if (updater is! FlavorAwareUpdater) continue;
       try {
-        final androidUpdater =
-            _platformUpdaters[Platform.android] as AndroidUpdater?;
-        if (androidUpdater != null) {
-          await androidUpdater.configureProductFlavors(
-            projectRoot,
-            config.flavors,
-          );
-          logger.verbose(
-            '  Configured Android productFlavors in build.gradle.kts',
-          );
-        }
+        await updater.configureFlavors(context.projectRoot, config.flavors);
+        logger.verbose('  ${entry.value.done}');
       } on Exception catch (e) {
-        logger.platformError(
-          Platform.android,
-          'Failed to configure productFlavors: $e',
-        );
-      }
-    }
-
-    if (config.platforms.contains(Platform.ios)) {
-      try {
-        final iosUpdater = _platformUpdaters[Platform.ios] as IosUpdater?;
-        if (iosUpdater != null) {
-          await iosUpdater.configureFlavors(projectRoot, config.flavors);
-          logger.verbose('  Configured iOS xcconfigs and schemes for flavors');
-        }
-      } on Exception catch (e) {
-        logger.platformError(
-          Platform.ios,
-          'Failed to configure iOS flavor settings: $e',
-        );
-      }
-    }
-
-    if (config.platforms.contains(Platform.macos)) {
-      try {
-        final macosUpdater = _platformUpdaters[Platform.macos] as MacosUpdater?;
-        if (macosUpdater != null) {
-          await macosUpdater.configureFlavors(projectRoot, config.flavors);
-          logger.verbose(
-            '  Configured macOS xcconfigs and schemes for flavors',
-          );
-        }
-      } on Exception catch (e) {
-        logger.platformError(
-          Platform.macos,
-          'Failed to configure macOS flavor settings: $e',
-        );
+        logger.platformError(platform, '${entry.value.failed}: $e');
       }
     }
   }

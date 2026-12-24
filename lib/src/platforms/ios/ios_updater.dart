@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter_app_icons_generator/src/core/platform_updater.dart';
+import 'package:flutter_app_icons_generator/src/core/flavor_aware_updater.dart';
 import 'package:flutter_app_icons_generator/src/flavors/flavor_model.dart';
 import 'package:flutter_app_icons_generator/src/platforms/ios/ios_pbxproj_patcher.dart';
 import 'package:flutter_app_icons_generator/src/platforms/ios/ios_scheme_generator.dart';
@@ -19,7 +19,7 @@ import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_app_icon_se
 /// 2. Creates Xcode schemes for each flavor.
 /// 3. Clones existing build configurations with flavor suffixes so
 ///    `flutter run --flavor <name>` works out of the box.
-class IosUpdater implements PlatformUpdater {
+class IosUpdater implements FlavorAwareUpdater {
   @override
   Future<void> update(String projectRoot, {String? flavorName}) async {
     final pbxprojPath = '$projectRoot/ios/Runner.xcodeproj/project.pbxproj';
@@ -38,6 +38,7 @@ class IosUpdater implements PlatformUpdater {
   ///
   /// Generates xcconfig files, Xcode schemes, and patches project.pbxproj
   /// with cloned build configurations for each flavor.
+  @override
   Future<void> configureFlavors(
     String projectRoot,
     Map<String, FlavorConfig> flavors,
