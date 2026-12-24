@@ -13,7 +13,7 @@ and its tests stay pure Dart.
 ## Layout
 
 - `base/`: files shared by every fixture project, in Flutter project layout.
-- `variants/ios/`, `variants/macos/`: four `project.pbxproj` variants each.
+- `variants/ios/`, `variants/macos/`: four `project.pbxproj` variants each, plus parser-only extras (see below).
 - `variants/android/build.gradle`: Groovy build script (base has the Kotlin one).
 
 Load them with `test/helpers/fixture_loader.dart` (`FixtureLoader.createProject`).
@@ -33,3 +33,5 @@ All variants pass `plutil -lint`.
 
 - `base/ios/Podfile`: `flutter create` does not write a Podfile until `pod install`. This is the standard Flutter template, with the `RunnerTests` block.
 - `variants/android/build.gradle`: Groovy form of the Kotlin script. Current templates only emit Kotlin.
+
+Parser-only extras (hand-sanitized, not used by `FixtureLoader`): `ios/cocoapods_legacy.pbxproj` (objectVersion 46, CocoaPods script phase, unicode and escapes) and `macos/spm_packages.pbxproj` (Swift package references).

@@ -20,7 +20,8 @@ All `project.pbxproj` modifications across the codebase use regex-based string m
 
 - **Decision (todo_1):** build the parser in this repo. No library round-trips the 8 fixtures byte-identically (`xcode_parser` 3 of 8, `dart_xcodeproj` 0 of 8). See `todo_1_evaluate-existing-libraries.md`.
 - **M0 done (07a/todo_1):** `pbxproj_tokenizer.dart` (154 lines), `pbxproj_runner_reader.dart` (186 lines), round-trip test green on 8 fixtures, linker uses the reader, regression tests in `test/platforms/macos_asset_catalog_linker_fixture_test.dart` (swapped phase order included). Plan for M1 to M5 still holds, with two notes: the reader contains a small tolerant value parser (`_Parser`, `_Dict`, `_Array`) that M1 should move into `pbxproj_object.dart` / `pbxproj_section_parser.dart` instead of rewriting; it accepts section fragments without the outer `{}` because existing linker tests use them. Public members need doc comments (`public_member_api_docs` lint).
-- **Implementation:** M0 done, M1 to M5 not started. Tracked in `todo_3_execute-pbxproj-migration.md`.
+- **M1 done (07a/todo_2):** `pbxproj_object.dart`, `pbxproj_document.dart`, `pbxproj_section_parser.dart`, `pbxproj_serializer.dart`; typed `PbxprojParseException`; round-trip green on the 8 fixtures plus 2 sanitized ones.
+- **Implementation:** M0 and M1 done, M2 to M5 not started. Tracked in `todo_3_execute-pbxproj-migration.md`.
 - **Execution plan:** `_tasks/07a-pbxproj-migration-execution/` (todo_1 to todo_9). Run it before `08-docs/todo_1` and `09-release-readiness/todo_4`.
 - **Reminders (production hardening, already in the 07a tasks):**
   - Source real-world pbxproj fixtures (CocoaPods, Swift Package Manager, older `objectVersion`, extensions) with a license that allows it. Needed in 07a/todo_2.

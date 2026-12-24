@@ -1,0 +1,87 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B1000000000000000000001 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = B9000000000000000000001 /* Alamofire */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B2000000000000000000001 /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B3000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1000000000000000000001 /* Alamofire in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B4000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				B2000000000000000000001 /* App.app */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B5000000000000000000001 /* App */ = {
+			isa = PBXNativeTarget;
+			buildPhases = (
+				B3000000000000000000001 /* Frameworks */,
+			);
+			name = App;
+			packageProductDependencies = (
+				B9000000000000000000001 /* Alamofire */,
+			);
+			productName = App;
+			productReference = B2000000000000000000001 /* App.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B8000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			mainGroup = B4000000000000000000001;
+			packageReferences = (
+				B9100000000000000000001 /* XCRemoteSwiftPackageReference "Alamofire" */,
+			);
+			targets = (
+				B5000000000000000000001 /* App */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		B9100000000000000000001 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.8.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B9000000000000000000001 /* Alamofire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B9100000000000000000001 /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = Alamofire;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = B8000000000000000000001 /* Project object */;
+}

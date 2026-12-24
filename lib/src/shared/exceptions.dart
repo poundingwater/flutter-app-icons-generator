@@ -131,3 +131,34 @@ class PlatformGenerationException implements Exception {
   @override
   String toString() => message;
 }
+
+/// A `project.pbxproj` could not be parsed. No partial model is produced.
+class PbxprojParseException extends AppIconsException {
+  /// Creates the exception for [path] at [offset] (1-based [line], [column]).
+  PbxprojParseException({
+    required this.path,
+    required this.offset,
+    required this.line,
+    required this.column,
+    required this.detail,
+  });
+
+  /// File that failed to parse (`<memory>` for in-memory input).
+  final String path;
+
+  /// Zero-based character offset of the problem.
+  final int offset;
+
+  /// One-based line of [offset].
+  final int line;
+
+  /// One-based column of [offset].
+  final int column;
+
+  /// What was wrong.
+  final String detail;
+
+  @override
+  String get message =>
+      'Cannot parse pbxproj $path at line $line, column $column: $detail';
+}

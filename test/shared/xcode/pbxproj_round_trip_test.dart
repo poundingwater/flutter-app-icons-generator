@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_section_parser.dart';
+import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_serializer.dart';
 import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_tokenizer.dart';
 import 'package:test/test.dart';
 
@@ -15,7 +17,21 @@ void main() {
         'test/fixtures/variants/$platform/$name.pbxproj',
   ];
 
+  // Hand-sanitized: CocoaPods with objectVersion 46, and Swift packages.
+  const extra = [
+    'test/fixtures/variants/ios/cocoapods_legacy.pbxproj',
+    'test/fixtures/variants/macos/spm_packages.pbxproj',
+  ];
+
   test('has all 8 fixtures', () => expect(fixtures, hasLength(8)));
+
+  for (final path in [...fixtures, ...extra]) {
+    test('parse then serialize is byte-identical: $path', () {
+      final content = File(path).readAsStringSync();
+      final doc = const PbxprojSectionParser().parse(content, path: path);
+      expect(const PbxprojSerializer().serialize(doc), equals(content));
+    });
+  }
 
   for (final path in fixtures) {
     test('tokenize then join is byte-identical: $path', () {
