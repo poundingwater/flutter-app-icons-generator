@@ -80,8 +80,10 @@ class LinuxUpdater implements PlatformUpdater {
     }
 
     // Look for an existing gtk_window_set_icon_from_file call.
+    // Arguments may contain one level of nested parentheses, e.g.
+    // `GTK_WINDOW(window)`, so `[^)]*` alone would stop too early.
     final iconFromFilePattern = RegExp(
-      r'gtk_window_set_icon_from_file\s*\([^)]*\)',
+      r'gtk_window_set_icon_from_file\s*\((?:[^()]|\([^()]*\))*\)',
     );
 
     if (iconFromFilePattern.hasMatch(content)) {

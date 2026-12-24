@@ -68,7 +68,7 @@ class CliRunner {
 
   /// Reads a line from stdin, or uses the override if provided.
   String? _readLine() {
-    if (_promptOverride != null) return _promptOverride!();
+    if (_promptOverride != null) return _promptOverride();
     return stdin.readLineSync();
   }
 

@@ -99,10 +99,11 @@ class AndroidUpdater implements PlatformUpdater {
     String content,
     Map<String, FlavorConfig> flavors,
   ) {
-    // Remove existing flavorDimensions line.
+    // Remove the existing flavorDimensions line (its own line only, so the
+    // spacing around the block is the same after every run).
     content = content.replaceAll(
-      RegExp(r'\s*flavorDimensions\s*\+?=\s*listOf\([^)]*\)\s*\n?'),
-      '\n',
+      RegExp(r'[ \t]*flavorDimensions\s*\+?=\s*listOf\([^)]*\)[ \t]*\r?\n?'),
+      '',
     );
 
     // Remove existing productFlavors block using brace-counting to
@@ -187,10 +188,11 @@ class AndroidUpdater implements PlatformUpdater {
     String content,
     Map<String, FlavorConfig> flavors,
   ) {
-    // Remove existing flavorDimensions line.
+    // Remove the existing flavorDimensions line (its own line only, so the
+    // spacing around the block is the same after every run).
     content = content.replaceAll(
-      RegExp(r'''\s*flavorDimensions\s+['"][^'"]*['"]\s*\n?'''),
-      '\n',
+      RegExp(r'''[ \t]*flavorDimensions\s+['"][^'"]*['"][ \t]*\r?\n?'''),
+      '',
     );
 
     // Remove existing productFlavors block using brace-counting to
@@ -236,8 +238,8 @@ class AndroidUpdater implements PlatformUpdater {
   /// using brace-counting so that arbitrarily nested blocks are handled
   /// correctly.
   ///
-  /// Any leading whitespace before the block keyword and trailing whitespace
-  /// after the block's closing brace are also removed.
+  /// Whitespace before the block keyword and the newline after the closing
+  /// brace are also removed.
   String _removeBlockByBraceCounting(String content, String blockName) {
     final blockStart = RegExp('\\s*$blockName\\s*\\{');
     final match = blockStart.firstMatch(content);
@@ -261,16 +263,19 @@ class AndroidUpdater implements PlatformUpdater {
       }
     }
 
-    // Consume trailing whitespace / blank lines.
+    // Consume the rest of the closing-brace line, including one newline.
+    // The inserted block is preceded by a blank line, which the leading `\s*`
+    // of the match removes, so remove-then-insert restores the same text.
     while (endIndex < content.length &&
-        (content[endIndex] == ' ' ||
-            content[endIndex] == '\t' ||
-            content[endIndex] == '\n' ||
-            content[endIndex] == '\r')) {
+        (content[endIndex] == ' ' || content[endIndex] == '\t')) {
       endIndex++;
     }
-
-    return '${content.substring(0, match.start)}\n${content.substring(endIndex)}';
+    if (content.startsWith('\r\n', endIndex)) {
+      endIndex += 2;
+    } else if (endIndex < content.length && content[endIndex] == '\n') {
+      endIndex++;
+    }
+    return '${content.substring(0, match.start)}${content.substring(endIndex)}';
   }
 
   /// Ensures the `<application` tag has `android:icon="@mipmap/ic_launcher"`.

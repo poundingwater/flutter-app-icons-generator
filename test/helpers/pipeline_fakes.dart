@@ -1,0 +1,81 @@
+import 'package:flutter_app_icons_generator/src/cli/logger.dart';
+import 'package:flutter_app_icons_generator/src/config/config_model.dart';
+import 'package:flutter_app_icons_generator/src/core/icon_generator.dart';
+import 'package:flutter_app_icons_generator/src/core/platform_updater.dart';
+import 'package:flutter_app_icons_generator/src/core/splash_generator.dart';
+import 'package:flutter_app_icons_generator/src/shared/constants.dart';
+
+/// Records every call so tests can assert what the pipeline did.
+class FakeIconGenerator implements IconGenerator {
+  final calls = <String>[];
+
+  @override
+  Future<void> generate(
+    ResolvedIconConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
+    calls.add('icon:${flavorName ?? "-"}');
+  }
+}
+
+class FakeUpdater implements PlatformUpdater {
+  final calls = <String>[];
+
+  @override
+  Future<void> update(String projectRoot, {String? flavorName}) async {
+    calls.add('update:${flavorName ?? "-"}');
+  }
+}
+
+class FakeSplashGenerator implements SplashGenerator {
+  @override
+  Future<void> generate(
+    SplashConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {}
+}
+
+class ThrowingIconGenerator implements IconGenerator {
+  @override
+  Future<void> generate(
+    ResolvedIconConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
+    throw Exception('boom');
+  }
+}
+
+class RecordingLogger implements Logger {
+  final fatal = <String>[];
+  final platformErrors = <String>[];
+  final infos = <String>[];
+  var summaries = 0;
+
+  @override
+  void fatalError(String message) => fatal.add(message);
+
+  @override
+  void platformError(Platform platform, String message) =>
+      platformErrors.add('${platform.name}: $message');
+
+  @override
+  void info(String message) => infos.add(message);
+
+  @override
+  void summary(int totalFiles, Duration elapsed) => summaries++;
+
+  @override
+  void fileGenerated(String path) {}
+
+  @override
+  void platformComplete(Platform platform) {}
+
+  @override
+  void platformStart(Platform platform) {}
+
+  @override
+  void verbose(String message) {}
+}
