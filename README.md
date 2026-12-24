@@ -2,20 +2,22 @@
 
 Generate app icons and splash screens for all Flutter platforms from a single config file. Supports app flavors with zero manual Xcode or Gradle setup.
 
-> **⚠️ v0.2.2-dev** — Icon generation is fully functional across all 6 platforms. Splash screen generation is work-in-progress. Web/Linux/Windows do not support per-flavor icons.
+> **v0.2.3-dev** — Icon generation works on all 6 platforms. Flavors work on Android, iOS and macOS. Splash screen generation is **experimental** (see [Splash Screen](#splash-screen-experimental)).
 
 ---
 
 ## Platform Support
 
-| Platform | Icons | Flavors | Splash |
-| -------- | :---: | :-----: | :----: |
-| Android  |  ✅   |   ✅    |   🚧   |
-| iOS      |  ✅   |   ✅    |   🚧   |
-| macOS    |  ✅   |   ✅    |   🚧   |
-| Web      |  ✅   |   ❌    |   🚧   |
-| Linux    |  ✅   |   ❌    |   🚧   |
-| Windows  |  ✅   |   ❌    |   🚧   |
+| Platform | Icons | Flavors | Splash | Limits                                                                             |
+| -------- | :---: | :-----: | :----: | ---------------------------------------------------------------------------------- |
+| Android  |  ✅   |   ✅    |   🧪   | Splash writes `drawable/splash.png` only; `launch_background.xml` is not edited     |
+| iOS      |  ✅   |   ✅    |   🧪   | Splash writes a `LaunchImage` image set only; `LaunchScreen.storyboard` is not edited |
+| macOS    |  ✅   |   ✅    |   🧪   | Splash writes a `LaunchImage` image set only; no flavor-specific splash            |
+| Web      |  ✅   |   ❌    |   🧪   | Splash is injected into `web/index.html`; flavors use the top-level `icon`          |
+| Linux    |  ✅   |   ❌    |   🧪   | Splash writes `linux/splash.png` only; flavors use the top-level `icon`             |
+| Windows  |  ✅   |   ❌    |   🧪   | Splash writes `windows/runner/resources/splash.png` only; flavors use the top-level `icon` |
+
+✅ supported · 🧪 experimental · ❌ not supported
 
 ---
 
@@ -23,15 +25,27 @@ Generate app icons and splash screens for all Flutter platforms from a single co
 
 ### 1. Install
 
-```yaml
-# pubspec.yaml
-dev_dependencies:
-  flutter_app_icons_generator: ^0.2.2-dev
-```
+As a dev dependency of your Flutter project (pins the version per project):
 
 ```bash
-dart pub get
+dart pub add --dev flutter_app_icons_generator
 ```
+
+This adds the following to `pubspec.yaml`:
+
+```yaml
+dev_dependencies:
+  flutter_app_icons_generator: ^0.2.3-dev
+```
+
+Or globally, to use it across projects without touching `pubspec.yaml`:
+
+```bash
+dart pub global activate flutter_app_icons_generator
+flutter_app_icons_generator --help
+```
+
+With a global install, replace `dart run flutter_app_icons_generator` with `flutter_app_icons_generator` in the commands below.
 
 ### 2. Initialize config
 
@@ -39,7 +53,7 @@ dart pub get
 dart run flutter_app_icons_generator --init
 ```
 
-This creates `flutter_app_icons_generator.yml` in your project root.
+This creates `flutter_app_icons_generator.yml` in your project root. More configs are in [`example/`](example/).
 
 ### 3. Set your assets
 
@@ -159,15 +173,15 @@ ios/Flutter/Release-dev.xcconfig
 ios/Runner.xcodeproj/xcshareddata/xcschemes/dev.xcscheme
 ```
 
-**macOS** — same mechanism as iOS (xcconfig + schemes + ICNS assets).
+**macOS** — same mechanism as iOS (xcconfig files in `macos/Flutter/`, Xcode schemes, `AppIcon-{flavor}.appiconset`).
 
 > Flavor icons on web, linux, and windows are not supported — those platforms always use the top-level `icon`.
 
 ---
 
-## Splash Screen (Work in Progress)
+## Splash Screen (Experimental)
 
-Config is supported but not fully production-tested:
+Splash generation is experimental. Only **web** shows the splash automatically: the image is written to `web/splash.png` and injected into `web/index.html` with `background_color`. On every other platform the tool writes the image file only (paths in [Platform Support](#platform-support)) and does not edit launch screen files, so you wire the image in yourself. `background_color` is used on web only. The CLI prints a reminder whenever splash is configured.
 
 ```yaml
 splash:
@@ -255,7 +269,7 @@ Defaults to `[android, ios]` when omitted.
 | -------- | -------------------------------------------------------------------------- |
 | Android  | `android/app/src/main/res/mipmap-*/ic_launcher.png` + adaptive icon layers |
 | iOS      | `ios/Runner/Assets.xcassets/AppIcon.appiconset/` (1024×1024 PNG)           |
-| macOS    | `macos/Runner/Assets.xcassets/AppIcon.appiconset/` (ICNS, 16–1024px)       |
+| macOS    | `macos/Runner/Assets.xcassets/AppIcon.appiconset/` (PNGs, 16–1024px)       |
 | Windows  | `windows/runner/resources/app_icon.ico` (ICO, 16–256px)                    |
 | Web      | `web/favicon.ico` + `web/icons/Icon-{192,512}.png` + maskable variants     |
 | Linux    | `linux/app_icon.png` (512×512 PNG)                                         |
@@ -269,9 +283,49 @@ dart run flutter_app_icons_generator [options]
 
 --init              Create a default config file
 -v, --verbose       Show detailed file paths during generation
+--skip-git-check    Skip the warning about uncommitted native file changes
 -p, --project-root  Path to Flutter project root (default: current directory)
 -h, --help          Show help
 ```
+
+### Exit codes
+
+| Code | Meaning                                                                                                   |
+| ---- | --------------------------------------------------------------------------------------------------------- |
+| `0`  | Success. Also returned for `--help`, `--init`, and when you answer `N` at a prompt                         |
+| `1`  | Invalid arguments, config not found or invalid, or **every** platform failed                              |
+
+A run where some platforms succeed and others fail returns `0`. Failed platforms are printed with `❌`, so check the output in CI.
+
+---
+
+## Safety
+
+The tool edits native project files (see [Files Modified](#files-modified)). It does not keep its own backups, so git is your undo:
+
+1. Run it on a clean git tree. Commit or stash your changes first.
+2. Review what changed afterwards with `git diff` (and `git status` for new files).
+3. Revert anything you don't want with `git checkout -- <path>` or `git restore <path>`.
+
+Before generating, the CLI warns when `android/`, `ios/`, `macos/`, `linux/`, `windows/` or `web/` have uncommitted changes. It is a warning only; the run continues. Pass `--skip-git-check` to silence it (for example in CI, or when the directory is not a git repository).
+
+---
+
+## Files Modified
+
+Besides writing the icon files listed in [Output Files](#output-files), the tool edits these existing files. Native files are edited structurally (XML DOM for manifests and plists, a pbxproj parser for Xcode projects), and running twice produces identical files.
+
+| Platform | Always                                                                                            | With flavors                                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Android  | `android/app/src/main/AndroidManifest.xml` (`android:icon`), `res/values/colors.xml` (hex `background`) | `android/app/build.gradle.kts` or `build.gradle` (`productFlavors`)                                                                             |
+| iOS      | `ios/Runner.xcodeproj/project.pbxproj` (app icon build setting)                                   | `project.pbxproj` (cloned build configs), `ios/Podfile`; creates `ios/Flutter/{Debug,Release,Profile}-<flavor>.xcconfig` and `<flavor>.xcscheme` |
+| macOS    | `macos/Runner.xcodeproj/project.pbxproj` (app icon setting, asset catalog; removes legacy `.icns`) | `project.pbxproj`, `macos/Podfile`; creates `macos/Flutter/{Debug,Release,Profile}-<flavor>.xcconfig` and `<flavor>.xcscheme`                  |
+| Web      | `web/manifest.json` (`icons`), `web/index.html` (favicon link, and splash when configured)        | —                                                                                                                                             |
+| Linux    | `linux/runner/my_application.cc` (window icon), when the expected code is found                   | —                                                                                                                                             |
+| Windows  | `windows/runner/Runner.rc` (icon path), when the expected line is found                           | —                                                                                                                                             |
+| Dart     | —                                                                                                 | `lib/main.dart` (`main()` returns `FutureOr<void>`); creates `lib/flavors.dart`, `lib/main_<flavor>.dart`, `.vscode/launch.json`               |
+
+Before regenerating, previously generated icon assets for the targeted platforms are deleted.
 
 ---
 
@@ -286,6 +340,26 @@ If icons were previously generated, the CLI will warn you before overwriting:
 
 These will be removed and regenerated. Continue? [y/N]
 ```
+
+---
+
+## Troubleshooting
+
+**`Configuration file not found`** — run from your Flutter project root, pass `-p <path>`, or create the file with `--init`.
+
+**`Source image not found` / `Image not found`** — image paths are resolved relative to the directory you run the command from, not the `-p` project root. Run from the project root, or use absolute paths.
+
+**`Image dimensions ... are below minimum 1024x1024`** — export the source at 1024×1024 or larger.
+
+**`Unsupported format`** — only PNG and JPEG are accepted. Convert SVG/WebP first.
+
+**`Missing required fields: ...`** — every listed field is reported at once. Most common: no `icon.foreground`/`icon.all_platforms`, a flavor without `bundle_identifier`, or `foreground_padding` outside 0.0–0.5.
+
+**`Cannot parse pbxproj ...`** — the Xcode project could not be parsed, so it was left untouched. Check that it opens in Xcode, then open an issue with the line and column from the message.
+
+**Linux or Windows icon not picked up** — custom runner code may not match the pattern the tool looks for, and the edit is skipped. Point `my_application.cc` at `app_icon.png` or `Runner.rc` at `resources\\app_icon.ico` by hand.
+
+**Splash not shown on Android/iOS/macOS/Linux/Windows** — expected; see [Splash Screen](#splash-screen-experimental).
 
 ---
 

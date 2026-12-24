@@ -7,6 +7,12 @@ homepage: https://github.com/poundingwater/flutter-app-icons-generator
 repository: https://github.com/poundingwater/flutter-app-icons-generator
 issue_tracker: https://github.com/poundingwater/flutter-app-icons-generator/issues
 
+topics:
+  - flutter
+  - icons
+  - cli
+  - splash-screen
+  - flavors
 environment:
   sdk: ^3.11.0
 

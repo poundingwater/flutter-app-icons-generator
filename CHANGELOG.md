@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Git safety check** — warns before generating when `android/`, `ios/`, `macos/`, `linux/`, `windows/` or `web/` have uncommitted changes, so edits can be reviewed with `git diff` and reverted. `--skip-git-check` silences the warning.
+- **Splash experimental notice** — the CLI prints that splash generation is experimental whenever a splash is configured.
+
+### Changed
+
+- **Minimum Dart SDK raised to 3.11.0** (was 3.0.0).
+- **Xcode projects are edited with a structural pbxproj parser** instead of regex. Unrelated formatting in `project.pbxproj` is preserved.
+- **`AndroidManifest.xml` and `colors.xml` are edited with `package:xml`**. Comments, whitespace and unrelated attributes are preserved.
+- **Splash screen is documented as experimental.** Only web shows the splash automatically; other platforms get image files only.
+
+### Fixed
+
+- **iOS and macOS icon setting scoped to the Runner target** — `ASSETCATALOG_COMPILER_APPICON_NAME` is no longer overwritten in `RunnerTests` or extension targets.
+- **macOS asset catalog linking** — `Assets.xcassets` is added to the Runner target's Resources build phase, not another target's.
+- **macOS legacy `.icns` cleanup** — old `.icns` files and their pbxproj references are removed when switching to the asset catalog icon set.
+- **Web splash idempotency** — re-running no longer adds stray indentation to `web/index.html` on every run.
+
 ## [0.2.3-dev]
 
 ### Added
