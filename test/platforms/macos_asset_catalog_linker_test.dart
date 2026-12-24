@@ -3,6 +3,11 @@ import 'dart:io';
 import 'package:flutter_app_icons_generator/src/platforms/macos/macos_asset_catalog_linker.dart';
 import 'package:test/test.dart';
 
+/// Wraps pbxproj sections into a complete, parseable project file.
+String _wrap(String sections) =>
+    '// !\$*UTF8*\$!\n{\n\tarchiveVersion = 1;\n\tobjects = {\n'
+    '$sections\t};\n\trootObject = 0;\n}\n';
+
 /// Minimal pbxproj with two targets (Runner + RunnerTests) to verify the
 /// linker inserts into the correct (Runner) build phase.
 ///
@@ -15,7 +20,7 @@ String _buildPbxproj({bool includeAssetCatalogBuildFile = false}) {
             '/* Assets.xcassets */; };\n'
       : '';
 
-  return '''
+  return _wrap('''
 /* Begin PBXBuildFile section */
 $buildFileEntry\t\tCCCC000011112222 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DDDD000011112222 /* Main.storyboard */; };
 /* End PBXBuildFile section */
@@ -65,7 +70,7 @@ $buildFileEntry\t\tCCCC000011112222 /* Main.storyboard in Resources */ = {isa = 
 \t\t\trunOnlyForDeploymentPostprocessing = 0;
 \t\t};
 /* End PBXResourcesBuildPhase section */
-''';
+''');
 }
 
 void main() {
@@ -143,7 +148,7 @@ void main() {
       '${tempDir.path}/macos/Runner.xcodeproj/project.pbxproj',
     );
     pbxprojFile.parent.createSync(recursive: true);
-    const original = '''
+    final original = _wrap('''
 /* Begin PBXBuildFile section */
 /* End PBXBuildFile section */
 
@@ -170,7 +175,7 @@ void main() {
 \t\t\trunOnlyForDeploymentPostprocessing = 0;
 \t\t};
 /* End PBXResourcesBuildPhase section */
-''';
+''');
     pbxprojFile.writeAsStringSync(original);
 
     linker.link(tempDir.path);

@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:xml/xml.dart';
 
+import '../../shared/xcode/pbxproj_file.dart';
+
 /// Detects and removes legacy `.icns`-based icon setups from macOS projects.
 ///
 /// Older Flutter projects (and manual Xcode setups) reference a standalone
@@ -47,66 +49,28 @@ class MacosLegacyIconCleaner {
 
   /// Removes `.icns` references from `project.pbxproj`.
   ///
-  /// Handles three sections:
-  /// - PBXBuildFile: lines referencing `.icns` in Resources
-  /// - PBXFileReference: the file reference declaration for `.icns`
-  /// - PBXResourcesBuildPhase: the file ID listed in the resources phase
+  /// Finds every PBXFileReference whose path ends in `.icns`, then removes
+  /// the PBXBuildFile objects pointing at it and the reference itself.
+  /// `removeObject` also drops the IDs from every `files` and `children`
+  /// array (Resources phase, groups).
   void _cleanPbxproj(String projectRoot) {
-    final pbxprojPath = '$projectRoot/macos/Runner.xcodeproj/project.pbxproj';
-    final file = File(pbxprojPath);
-    if (!file.existsSync()) return;
-
-    var content = file.readAsStringSync();
-    final originalContent = content;
-
-    // Collect all object IDs that reference .icns files so we can remove
-    // them from build phases too.
-    final icnsRefIds = <String>{};
-
-    // Remove PBXFileReference entries for .icns files.
-    // Pattern: <ID> /* <name>.icns */ = {isa = PBXFileReference; ...};
-    final fileRefPattern = RegExp(
-      r'^[ \t]+(\w+)\s*/\*[^*]*\.icns[^*]*\*/\s*=\s*\{[^}]*\};\s*$',
-      multiLine: true,
-    );
-    for (final match in fileRefPattern.allMatches(content)) {
-      icnsRefIds.add(match.group(1)!);
+    final path = '$projectRoot/macos/Runner.xcodeproj/project.pbxproj';
+    if (!File(path).existsSync()) return;
+    final pbx = PbxprojFile.load(path);
+    final refIds = [
+      for (final ref in pbx.section('PBXFileReference'))
+        if ((pbx.getField(ref, 'path') ?? '').endsWith('.icns')) ref.id,
+    ];
+    if (refIds.isEmpty) return;
+    final buildFileIds = [
+      for (final file in pbx.section('PBXBuildFile'))
+        if (refIds.contains(pbx.getField(file, 'fileRef'))) file.id,
+    ];
+    // Objects go stale after each mutation, so look them up by ID again.
+    for (final id in [...buildFileIds, ...refIds]) {
+      pbx.removeObject(pbx.objectById(id)!);
     }
-    content = content.replaceAll(fileRefPattern, '');
-
-    // Remove PBXBuildFile entries that reference .icns files.
-    // Pattern: <ID> /* <name>.icns in Resources */ = {isa = PBXBuildFile; ...};
-    final buildFilePattern = RegExp(
-      r'^[ \t]+(\w+)\s*/\*[^*]*\.icns[^*]*\*/\s*=\s*\{[^}]*\};\s*$',
-      multiLine: true,
-    );
-    for (final match in buildFilePattern.allMatches(content)) {
-      icnsRefIds.add(match.group(1)!);
-    }
-    content = content.replaceAll(buildFilePattern, '');
-
-    // Remove .icns file IDs from PBXResourcesBuildPhase and PBXGroup `files`
-    // and `children` arrays. These appear as:
-    //   <ID> /* <name>.icns ... */,
-    final resourceLinePattern = RegExp(
-      r'^[ \t]+\w+\s*/\*[^*]*\.icns[^*]*\*/\s*,\s*$',
-      multiLine: true,
-    );
-    content = content.replaceAll(resourceLinePattern, '');
-
-    // Also remove any remaining references by collected IDs — covers cases
-    // where the comment doesn't mention .icns but the ID was associated.
-    for (final id in icnsRefIds) {
-      final idLinePattern = RegExp(
-        '^[ \\t]+$id\\s*/\\*[^*]*\\*/\\s*,\\s*\$',
-        multiLine: true,
-      );
-      content = content.replaceAll(idLinePattern, '');
-    }
-
-    if (content != originalContent) {
-      file.writeAsStringSync(content);
-    }
+    pbx.save();
   }
 
   /// Ensures `CFBundleIconFile` is removed and `CFBundleIconName` is present.

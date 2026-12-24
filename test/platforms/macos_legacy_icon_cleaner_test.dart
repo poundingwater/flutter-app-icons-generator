@@ -3,6 +3,11 @@ import 'dart:io';
 import 'package:flutter_app_icons_generator/src/platforms/macos/macos_legacy_icon_cleaner.dart';
 import 'package:test/test.dart';
 
+/// Wraps pbxproj sections into a complete, parseable project file.
+String _wrap(String sections) =>
+    '// !\$*UTF8*\$!\n{\n\tarchiveVersion = 1;\n\tobjects = {\n'
+    '$sections\t};\n\trootObject = 0;\n}\n';
+
 void main() {
   late Directory tempDir;
   late MacosLegacyIconCleaner cleaner;
@@ -36,7 +41,8 @@ void main() {
       '${tempDir.path}/macos/Runner.xcodeproj/project.pbxproj',
     );
     pbxprojFile.parent.createSync(recursive: true);
-    pbxprojFile.writeAsStringSync('''
+    pbxprojFile.writeAsStringSync(
+      _wrap('''
 /* Begin PBXBuildFile section */
 \t\tAAAABBBBCCCCDDDDEEEEFFFF /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 111122223333444455556666 /* AppIcon.icns */; };
 /* End PBXBuildFile section */
@@ -47,10 +53,16 @@ void main() {
 /* End PBXFileReference section */
 
 /* Begin PBXResourcesBuildPhase section */
-\t\tAAAABBBBCCCCDDDDEEEEFFFF /* AppIcon.icns in Resources */,
-\t\t777788889999AAAABBBBCCCC /* Keep.png in Resources */,
+\t\t0000111122223333AAAA0001 /* Resources */ = {
+\t\t\tisa = PBXResourcesBuildPhase;
+\t\t\tfiles = (
+\t\t\t\tAAAABBBBCCCCDDDDEEEEFFFF /* AppIcon.icns in Resources */,
+\t\t\t\t777788889999AAAABBBBCCCC /* Keep.png in Resources */,
+\t\t\t);
+\t\t};
 /* End PBXResourcesBuildPhase section */
-''');
+'''),
+    );
 
     final icnsFile = File(
       '${tempDir.path}/macos/Runner/Assets.xcassets/AppIcon.icns',
