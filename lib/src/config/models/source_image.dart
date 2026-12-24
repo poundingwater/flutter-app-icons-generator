@@ -3,6 +3,7 @@
 /// Used after image loading and validation to carry dimensions and format
 /// information through the processing pipeline.
 class SourceImage {
+  /// Creates a source image reference.
   const SourceImage({
     required this.path,
     required this.width,

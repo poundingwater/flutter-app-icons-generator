@@ -12,6 +12,7 @@ import 'package:flutter_app_icons_generator/src/shared/exceptions.dart';
 
 /// Cleans, generates and updates assets for one platform/flavor combination.
 class PlatformProcessor {
+  /// Creates a processor; omitted dependencies use the defaults.
   PlatformProcessor({
     required AssetCleaner assetCleaner,
     required Map<Platform, IconGenerator> iconGenerators,

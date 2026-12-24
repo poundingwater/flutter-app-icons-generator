@@ -8,11 +8,11 @@
 
 import 'dart:io';
 
-import 'package:glados/glados.dart';
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 import 'package:flutter_app_icons_generator/src/config/config_printer.dart';
 import 'package:flutter_app_icons_generator/src/config/yaml_config_parser.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
+import 'package:glados/glados.dart';
 
 /// Custom generators for the config domain types.
 extension ConfigGenerators on Any {
@@ -20,7 +20,7 @@ extension ConfigGenerators on Any {
   Generator<String> get hexColor {
     return simple(
       generate: (random, size) {
-        final chars = '0123456789ABCDEF';
+        const chars = '0123456789ABCDEF';
         final buffer = StringBuffer('#');
         for (var i = 0; i < 6; i++) {
           buffer.write(chars[random.nextInt(16)]);
@@ -42,7 +42,7 @@ extension ConfigGenerators on Any {
         final segCount = random.nextInt(size.clamp(1, 4)) + 1;
         for (var i = 0; i < segCount; i++) {
           final len = random.nextInt(8) + 3;
-          final chars = 'abcdefghijklmnopqrstuvwxyz0123456789_';
+          const chars = 'abcdefghijklmnopqrstuvwxyz0123456789_';
           final buffer = StringBuffer();
           // First char is always a letter
           buffer.write(chars[random.nextInt(26)]);
@@ -170,7 +170,7 @@ void main() {
         configFile.writeAsStringSync(yamlOutput);
 
         // Parse the YAML back
-        final parser = YamlConfigParser();
+        const parser = YamlConfigParser();
         final parsed = await parser.parse(tempDir.path);
 
         // Assert semantic equality

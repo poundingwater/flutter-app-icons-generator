@@ -79,7 +79,7 @@ void main() {
     macosDir.createSync(recursive: true);
 
     final plistFile = File('${macosDir.path}/Info.plist');
-    final modernPlist = '''<?xml version="1.0" encoding="UTF-8"?>
+    const modernPlist = '''<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0">
 <dict>
 \t<key>CFBundleIconName</key>

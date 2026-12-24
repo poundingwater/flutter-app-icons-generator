@@ -16,6 +16,7 @@ import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 /// 2. Top-level foreground/background
 /// 3. all_platforms fallback
 class IconConfig {
+  /// Creates an icon configuration.
   const IconConfig({
     this.allPlatforms,
     this.foregroundPath,

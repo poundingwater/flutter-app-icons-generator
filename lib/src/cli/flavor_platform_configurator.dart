@@ -8,6 +8,7 @@ import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 /// Configures platform-level flavor settings (build.gradle.kts, Xcode schemes,
 /// etc.) after all assets are generated. No-op without flavors.
 class FlavorPlatformConfigurator implements PipelineStep {
+  /// Creates the configurator with one updater per platform.
   FlavorPlatformConfigurator(this._platformUpdaters);
 
   final Map<Platform, PlatformUpdater> _platformUpdaters;

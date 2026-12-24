@@ -1,8 +1,7 @@
-import 'package:yaml/yaml.dart';
-
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 import 'package:flutter_app_icons_generator/src/shared/exceptions.dart';
+import 'package:yaml/yaml.dart';
 
 /// Platform names that can appear as keys under the `icon` section.
 const Set<String> _platformKeys = {

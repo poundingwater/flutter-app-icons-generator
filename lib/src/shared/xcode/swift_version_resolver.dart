@@ -23,7 +23,7 @@ class SwiftVersionResolver {
 
   String? _extractSwiftVersion(String content, String listType) {
     final listMatch = RegExp(
-      '\/\* Build configuration list for ${RegExp.escape(listType)} "Runner" \\*\/ = \\{[^}]*?buildConfigurations = \\(\\s*([^)]+)\\)',
+      '/* Build configuration list for ${RegExp.escape(listType)} "Runner" \\*/ = \\{[^}]*?buildConfigurations = \\(\\s*([^)]+)\\)',
       dotAll: true,
     ).firstMatch(content);
 

@@ -1,9 +1,8 @@
-import 'package:flutter_app_icons_generator/src/shared/constants.dart';
+import 'package:flutter_app_icons_generator/src/core/default_image_optimizer.dart';
+import 'package:flutter_app_icons_generator/src/core/default_image_processor.dart';
 import 'package:flutter_app_icons_generator/src/core/icon_generator.dart';
 import 'package:flutter_app_icons_generator/src/core/platform_updater.dart';
 import 'package:flutter_app_icons_generator/src/core/splash_generator.dart';
-import 'package:flutter_app_icons_generator/src/core/default_image_optimizer.dart';
-import 'package:flutter_app_icons_generator/src/core/default_image_processor.dart';
 import 'package:flutter_app_icons_generator/src/platforms/android/android_icon_generator.dart';
 import 'package:flutter_app_icons_generator/src/platforms/android/android_splash_generator.dart';
 import 'package:flutter_app_icons_generator/src/platforms/android/android_updater.dart';
@@ -22,13 +21,14 @@ import 'package:flutter_app_icons_generator/src/platforms/web/web_updater.dart';
 import 'package:flutter_app_icons_generator/src/platforms/windows/windows_icon_generator.dart';
 import 'package:flutter_app_icons_generator/src/platforms/windows/windows_splash_generator.dart';
 import 'package:flutter_app_icons_generator/src/platforms/windows/windows_updater.dart';
+import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 
 /// Factory methods that create default platform-specific generators and updaters.
 abstract final class DefaultFactories {
   /// Default icon generators for all platforms.
   static Map<Platform, IconGenerator> iconGenerators() {
     final imageProcessor = DefaultImageProcessor();
-    final imageOptimizer = DefaultImageOptimizer();
+    const imageOptimizer = DefaultImageOptimizer();
 
     return {
       Platform.android: AndroidIconGenerator(),
@@ -61,7 +61,7 @@ abstract final class DefaultFactories {
   /// Default splash generators for all platforms.
   static Map<Platform, SplashGenerator> splashGenerators() {
     final imageProcessor = DefaultImageProcessor();
-    final imageOptimizer = DefaultImageOptimizer();
+    const imageOptimizer = DefaultImageOptimizer();
 
     return {
       Platform.android: AndroidSplashGenerator(),

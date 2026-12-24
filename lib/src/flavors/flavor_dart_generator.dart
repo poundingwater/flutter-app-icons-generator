@@ -84,6 +84,7 @@ class FlavorDartGenerator {
 
 /// Result of flavor Dart file generation.
 class FlavorDartResult {
+  /// Creates the result of a flavor Dart file generation.
   const FlavorDartResult({
     required this.createdFiles,
     required this.skippedFiles,

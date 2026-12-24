@@ -122,7 +122,7 @@ class WebSplashGenerator implements SplashGenerator {
   </style>''';
 
     // Build the splash element.
-    final splashElement =
+    const splashElement =
         '  <div id="$splashElementId"><img src="splash.png" alt="App Splash"/></div>';
 
     // Insert the style inside <head>.

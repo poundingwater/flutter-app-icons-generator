@@ -14,6 +14,7 @@ sealed class AppIconsException implements Exception {
 
 /// Config file not found at expected path.
 class ConfigNotFoundException extends AppIconsException {
+  /// Creates the exception for the missing config at [expectedPath].
   ConfigNotFoundException(this.expectedPath);
 
   /// The path where the config file was expected.
@@ -25,6 +26,7 @@ class ConfigNotFoundException extends AppIconsException {
 
 /// YAML parsing failed.
 class ConfigParseException extends AppIconsException {
+  /// Creates the exception for a YAML syntax error, optionally at [lineNumber].
   ConfigParseException(this.yamlError, {this.lineNumber});
 
   /// The underlying YAML parsing error description.
@@ -41,6 +43,7 @@ class ConfigParseException extends AppIconsException {
 
 /// Required config fields are missing.
 class ConfigValidationException extends AppIconsException {
+  /// Creates the exception listing the [missingFields].
   ConfigValidationException(this.missingFields);
 
   /// List of field names that are missing from the config.
@@ -52,6 +55,7 @@ class ConfigValidationException extends AppIconsException {
 
 /// Source image file not found.
 class ImageNotFoundException extends AppIconsException {
+  /// Creates the exception for the missing image at [path].
   ImageNotFoundException(this.path);
 
   /// The path where the image was expected.
@@ -63,6 +67,7 @@ class ImageNotFoundException extends AppIconsException {
 
 /// Source image dimensions too small.
 class ImageDimensionException extends AppIconsException {
+  /// Creates the exception for an image with invalid dimensions.
   ImageDimensionException({
     required this.actualWidth,
     required this.actualHeight,
@@ -86,6 +91,7 @@ class ImageDimensionException extends AppIconsException {
 
 /// Unsupported image format.
 class ImageFormatException extends AppIconsException {
+  /// Creates the exception for an unsupported [detectedFormat].
   ImageFormatException(this.detectedFormat);
 
   /// The format that was detected in the file.
@@ -98,6 +104,7 @@ class ImageFormatException extends AppIconsException {
 
 /// Config file already exists (--init conflict).
 class ConfigExistsException extends AppIconsException {
+  /// Creates the exception for the existing config at [path].
   ConfigExistsException(this.path);
 
   /// The path where the config file already exists.
@@ -109,6 +116,7 @@ class ConfigExistsException extends AppIconsException {
 
 /// Non-fatal platform generation error.
 class PlatformGenerationException implements Exception {
+  /// Creates the exception for a failed [platform] generation.
   PlatformGenerationException({required this.platform, required this.error});
 
   /// The platform that encountered the error.

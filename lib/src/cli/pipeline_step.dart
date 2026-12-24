@@ -4,11 +4,19 @@ import 'package:flutter_app_icons_generator/src/shared/exceptions.dart';
 
 /// Mutable state shared by the steps of a single pipeline run.
 class PipelineContext {
+  /// Creates a context for the project at [projectRoot].
   PipelineContext({required this.projectRoot, required this.logger});
 
+  /// Absolute path of the Flutter project being processed.
   final String projectRoot;
+
+  /// Logger used by all steps.
   final Logger logger;
+
+  /// Measures total pipeline run time.
   final Stopwatch stopwatch = Stopwatch();
+
+  /// Per-platform failures collected during the run.
   final List<PlatformGenerationException> errors = [];
 
   /// Set by the config step. Later steps may rely on it being non-null.
@@ -23,6 +31,7 @@ class PipelineContext {
 
 /// A discrete unit of work in the generation pipeline.
 abstract interface class PipelineStep {
+  /// Executes this step against the shared [context].
   Future<void> run(PipelineContext context);
 }
 

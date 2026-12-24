@@ -1,13 +1,12 @@
 import 'dart:io';
 
-import 'package:yaml/yaml.dart';
-
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 import 'package:flutter_app_icons_generator/src/config/config_parser.dart';
 import 'package:flutter_app_icons_generator/src/config/yaml_icon_section_parser.dart';
 import 'package:flutter_app_icons_generator/src/config/yaml_section_parsers.dart';
 import 'package:flutter_app_icons_generator/src/flavors/flavor_parser.dart';
 import 'package:flutter_app_icons_generator/src/shared/exceptions.dart';
+import 'package:yaml/yaml.dart';
 
 /// Default config file name looked up in the project root.
 const String _configFileName = 'flutter_app_icons_generator.yml';

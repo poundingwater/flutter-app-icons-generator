@@ -4,6 +4,7 @@ import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 
 /// Generates assets for every configured platform (and flavor, if supported).
 class GenerateAssetsStep implements PipelineStep {
+  /// Creates the step that runs [_processor] for each platform.
   GenerateAssetsStep(this._processor);
 
   final PlatformProcessor _processor;

@@ -13,9 +13,9 @@ import 'package:flutter_app_icons_generator/src/core/asset_cleaner.dart';
 import 'package:flutter_app_icons_generator/src/core/icon_generator.dart';
 import 'package:flutter_app_icons_generator/src/core/platform_updater.dart';
 import 'package:flutter_app_icons_generator/src/core/splash_generator.dart';
+import 'package:flutter_app_icons_generator/src/flavors/flavor_dart_generator.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 import 'package:flutter_app_icons_generator/src/shared/launch_json_generator.dart';
-import 'package:flutter_app_icons_generator/src/flavors/flavor_dart_generator.dart';
 
 /// Default config file name.
 const String _configFileName = 'flutter_app_icons_generator.yml';

@@ -2,6 +2,7 @@ import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 
 /// Configuration for a specific app flavor.
 class FlavorConfig {
+  /// Creates a flavor configuration.
   const FlavorConfig({
     required this.icon,
     required this.bundleIdentifier,

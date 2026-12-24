@@ -17,7 +17,7 @@ String _buildPbxproj({bool includeAssetCatalogBuildFile = false}) {
 
   return '''
 /* Begin PBXBuildFile section */
-${buildFileEntry}\t\tCCCC000011112222 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DDDD000011112222 /* Main.storyboard */; };
+$buildFileEntry\t\tCCCC000011112222 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DDDD000011112222 /* Main.storyboard */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -143,7 +143,7 @@ void main() {
       '${tempDir.path}/macos/Runner.xcodeproj/project.pbxproj',
     );
     pbxprojFile.parent.createSync(recursive: true);
-    final original = '''
+    const original = '''
 /* Begin PBXBuildFile section */
 /* End PBXBuildFile section */
 

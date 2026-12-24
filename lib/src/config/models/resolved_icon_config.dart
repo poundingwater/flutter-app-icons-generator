@@ -6,6 +6,7 @@ import 'package:flutter_app_icons_generator/src/config/models/background_config.
 /// - If [background] is non-null, composite foreground onto background.
 /// - If [background] is null, use foreground as-is (preserve transparency).
 class ResolvedIconConfig {
+  /// Creates a fully merged icon configuration.
   const ResolvedIconConfig({
     required this.foregroundPath,
     this.background,

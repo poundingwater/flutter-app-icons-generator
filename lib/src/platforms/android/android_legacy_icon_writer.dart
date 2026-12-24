@@ -1,8 +1,8 @@
-import 'package:image/image.dart' as img;
 import 'package:flutter_app_icons_generator/src/core/default_image_optimizer.dart';
 import 'package:flutter_app_icons_generator/src/core/default_image_processor.dart';
 import 'package:flutter_app_icons_generator/src/platforms/android/android_resource_writer.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
+import 'package:image/image.dart' as img;
 
 /// Writes legacy `ic_launcher.png` mipmaps at every density bucket.
 class AndroidLegacyIconWriter {

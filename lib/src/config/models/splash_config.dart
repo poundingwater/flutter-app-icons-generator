@@ -1,5 +1,6 @@
 /// Splash screen configuration.
 class SplashConfig {
+  /// Creates a splash configuration for the image at [imagePath].
   const SplashConfig({required this.imagePath, this.backgroundColor});
 
   /// Path to the splash source image.

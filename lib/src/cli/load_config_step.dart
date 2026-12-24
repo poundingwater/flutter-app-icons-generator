@@ -5,6 +5,7 @@ import 'package:flutter_app_icons_generator/src/shared/exceptions.dart';
 
 /// Parses and validates the configuration.
 class LoadConfigStep implements PipelineStep {
+  /// Creates the step that loads config through [_configParser].
   LoadConfigStep(this._configParser);
 
   final ConfigParser _configParser;

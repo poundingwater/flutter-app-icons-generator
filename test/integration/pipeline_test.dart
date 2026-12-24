@@ -297,8 +297,8 @@ IDI_APP_ICON ICON "resources\\\\old_icon.ico"
       final manifestJson =
           jsonDecode(manifestJsonFile.readAsStringSync())
               as Map<String, dynamic>;
-      expect(manifestJson['icons'], isA<List>());
-      expect((manifestJson['icons'] as List).length, greaterThan(0));
+      expect(manifestJson['icons'], isA<List<dynamic>>());
+      expect((manifestJson['icons'] as List<dynamic>).length, greaterThan(0));
     });
   });
 

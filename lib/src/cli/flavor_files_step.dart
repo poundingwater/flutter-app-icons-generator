@@ -6,6 +6,7 @@ import 'package:flutter_app_icons_generator/src/shared/launch_json_generator.dar
 
 /// Generates flavor Dart files and .vscode/launch.json. No-op without flavors.
 class FlavorFilesStep implements PipelineStep {
+  /// Creates the step with the Dart and launch.json generators.
   FlavorFilesStep(this._flavorDartGenerator, this._launchJsonGenerator);
 
   final FlavorDartGenerator _flavorDartGenerator;

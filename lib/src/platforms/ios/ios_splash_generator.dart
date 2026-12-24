@@ -20,7 +20,7 @@ class IosSplashGenerator implements SplashGenerator {
     DefaultImageProcessor? imageProcessor,
     DefaultImageOptimizer? imageOptimizer,
   }) : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
-       _imageOptimizer = imageOptimizer ?? DefaultImageOptimizer();
+       _imageOptimizer = imageOptimizer ?? const DefaultImageOptimizer();
 
   final DefaultImageProcessor _imageProcessor;
   final DefaultImageOptimizer _imageOptimizer;

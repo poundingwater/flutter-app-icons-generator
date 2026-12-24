@@ -72,5 +72,6 @@ Future<void> main() async {
   // Programmatic usage (typically you just use the CLI):
   final runner = CliRunner();
   final exitCode = await runner.run(['--verbose']);
+  // ignore: avoid_print, example output for readers.
   print('Exit code: $exitCode');
 }

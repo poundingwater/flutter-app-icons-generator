@@ -1,8 +1,7 @@
-import 'package:yaml/yaml.dart';
-
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 import 'package:flutter_app_icons_generator/src/flavors/flavor_model.dart';
 import 'package:flutter_app_icons_generator/src/shared/exceptions.dart';
+import 'package:yaml/yaml.dart';
 
 /// Parser for flavor configurations.
 class FlavorParser {

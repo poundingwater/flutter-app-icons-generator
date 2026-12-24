@@ -8,9 +8,9 @@
 
 import 'dart:typed_data';
 
+import 'package:flutter_app_icons_generator/src/core/default_image_optimizer.dart';
 import 'package:glados/glados.dart';
 import 'package:image/image.dart' as img;
-import 'package:flutter_app_icons_generator/src/core/default_image_optimizer.dart';
 
 /// Custom generator for small random images (4x4 to 32x32) with random RGBA pixels.
 extension ImageGenerators on Any {
@@ -59,7 +59,7 @@ void main() {
     Glados(any.randomImage, ExploreConfig(numRuns: 100)).test(
       'encode to PNG then decode back produces pixel-identical output',
       (originalImage) {
-        final optimizer = const DefaultImageOptimizer();
+        const optimizer = DefaultImageOptimizer();
 
         // Encode the image to PNG using lossless compression (default level)
         final pngBytes = optimizer.encodePng(originalImage);

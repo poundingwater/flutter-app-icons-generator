@@ -8,9 +8,9 @@
 //
 // **Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.5, 8.3, 9.3**
 
+import 'package:flutter_app_icons_generator/src/core/default_image_processor.dart';
 import 'package:glados/glados.dart';
 import 'package:image/image.dart' as img;
-import 'package:flutter_app_icons_generator/src/core/default_image_processor.dart';
 
 /// Represents a test image with known pixel data for verification.
 class TestImage {

@@ -21,6 +21,7 @@ import 'package:flutter_app_icons_generator/src/shared/launch_json_generator.dar
 /// Sequences the pipeline steps: load config, confirm overwrite, generate
 /// assets per platform (continue-on-error), then configure flavor extras.
 class PipelineRunner {
+  /// Creates a runner; omitted dependencies use the defaults.
   PipelineRunner({
     required ConfigParser configParser,
     required AssetCleaner assetCleaner,

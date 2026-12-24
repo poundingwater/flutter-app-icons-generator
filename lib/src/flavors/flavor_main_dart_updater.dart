@@ -48,9 +48,7 @@ abstract final class FlavorMainDartUpdater {
       ).firstMatch(content);
       if (firstImportMatch != null) {
         content =
-            content.substring(0, firstImportMatch.start) +
-            "import 'dart:async';\n\n" +
-            content.substring(firstImportMatch.start);
+            "${content.substring(0, firstImportMatch.start)}import 'dart:async';\n\n${content.substring(firstImportMatch.start)}";
       } else {
         content = "import 'dart:async';\n\n$content";
       }

@@ -1,10 +1,10 @@
-import 'package:image/image.dart' as img;
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 import 'package:flutter_app_icons_generator/src/core/default_image_optimizer.dart';
 import 'package:flutter_app_icons_generator/src/core/default_image_processor.dart';
 import 'package:flutter_app_icons_generator/src/platforms/android/android_legacy_icon_writer.dart';
 import 'package:flutter_app_icons_generator/src/platforms/android/android_resource_writer.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
+import 'package:image/image.dart' as img;
 
 /// Writes adaptive icon assets: composited legacy icons, foreground and
 /// background layers, and the XML resources.

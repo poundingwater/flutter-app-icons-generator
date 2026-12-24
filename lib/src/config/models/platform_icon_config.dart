@@ -5,6 +5,7 @@ import 'package:flutter_app_icons_generator/src/config/models/background_config.
 /// All fields are optional — unset fields inherit from the top-level
 /// [IconConfig] via [ConfigResolver.resolve].
 class PlatformIconConfig {
+  /// Creates per-platform icon overrides.
   const PlatformIconConfig({
     this.foregroundPath,
     this.background,

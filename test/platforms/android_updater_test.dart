@@ -126,7 +126,7 @@ void main() {
       test('replaces the block when the flavor set changes', () async {
         await updater.configureProductFlavors(project.path, flavors);
         await updater.configureProductFlavors(project.path, {
-          'staging': FlavorConfig(
+          'staging': const FlavorConfig(
             icon: IconConfig(allPlatforms: 'a.png'),
             bundleIdentifier: 'com.example.sample.staging',
           ),

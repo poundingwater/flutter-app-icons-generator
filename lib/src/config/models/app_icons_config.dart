@@ -6,6 +6,7 @@ import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 
 /// Root configuration model parsed from flutter_app_icons_generator.yml.
 class AppIconsConfig {
+  /// Creates the root icon and splash configuration.
   const AppIconsConfig({
     required this.icon,
     this.splash,

@@ -48,7 +48,8 @@ void main() {
       expect(updatedManifest['short_name'], equals('MyApp'));
 
       // Icons array should be replaced.
-      final icons = updatedManifest['icons'] as List<dynamic>;
+      final icons = (updatedManifest['icons'] as List<dynamic>)
+          .cast<Map<String, dynamic>>();
       expect(icons.length, equals(4));
 
       expect(icons[0]['src'], equals('icons/Icon-192.png'));

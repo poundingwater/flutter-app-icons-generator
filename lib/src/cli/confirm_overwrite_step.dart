@@ -5,6 +5,7 @@ import 'package:flutter_app_icons_generator/src/cli/pipeline_step.dart';
 
 /// Detects existing generated assets and asks the user to confirm removal.
 class ConfirmOverwriteStep implements PipelineStep {
+  /// Creates the step; [assetDetector] overrides asset detection (for tests).
   ConfirmOverwriteStep(this._readLine, {AssetDetector? assetDetector})
     : _assetDetector = assetDetector ?? AssetDetector();
 

@@ -1,12 +1,11 @@
 import 'dart:io';
 
-import 'package:image/image.dart' as img;
-
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 import 'package:flutter_app_icons_generator/src/core/default_image_optimizer.dart';
 import 'package:flutter_app_icons_generator/src/core/default_image_processor.dart';
 import 'package:flutter_app_icons_generator/src/core/icon_generator.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
+import 'package:image/image.dart' as img;
 
 /// Generates web platform icon assets including favicon, PWA icons,
 /// and maskable icons.

@@ -1,5 +1,23 @@
 /// Supported target platforms for icon and splash generation.
-enum Platform { android, ios, macos, web, linux, windows }
+enum Platform {
+  /// Android.
+  android,
+
+  /// iOS.
+  ios,
+
+  /// macOS.
+  macos,
+
+  /// Web.
+  web,
+
+  /// Linux.
+  linux,
+
+  /// Windows.
+  windows,
+}
 
 /// Android icon size constants for each density bucket.
 class AndroidSizes {

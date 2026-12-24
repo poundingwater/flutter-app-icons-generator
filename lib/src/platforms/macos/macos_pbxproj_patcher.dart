@@ -112,7 +112,7 @@ class MacosPbxprojPatcher {
 
     return content.replaceFirst(
       '/* End XCBuildConfiguration section */',
-      '${newConfigs}/* End XCBuildConfiguration section */',
+      '$newConfigs/* End XCBuildConfiguration section */',
     );
   }
 
@@ -157,7 +157,7 @@ class MacosPbxprojPatcher {
 
     return content.replaceFirst(
       '/* End XCBuildConfiguration section */',
-      '${newConfigs}/* End XCBuildConfiguration section */',
+      '$newConfigs/* End XCBuildConfiguration section */',
     );
   }
 
@@ -220,16 +220,12 @@ class MacosPbxprojPatcher {
       final lastMatch = quotedMatches.last;
       final indent = lastMatch.group(1)!;
       block =
-          block.substring(0, lastMatch.start) +
-          '\n${indent}name = "$newName";\n' +
-          block.substring(lastMatch.end);
+          '${block.substring(0, lastMatch.start)}\n${indent}name = "$newName";\n${block.substring(lastMatch.end)}';
     } else if (unquotedMatches.isNotEmpty) {
       final lastMatch = unquotedMatches.last;
       final indent = lastMatch.group(1)!;
       block =
-          block.substring(0, lastMatch.start) +
-          '\n${indent}name = "$newName";\n' +
-          block.substring(lastMatch.end);
+          '${block.substring(0, lastMatch.start)}\n${indent}name = "$newName";\n${block.substring(lastMatch.end)}';
     }
 
     return block;
@@ -295,11 +291,13 @@ class MacosPbxprojPatcher {
 
     for (final mode in modes) {
       final configPattern = RegExp(
-        r'\w+\s*/\*\s*' +
-            mode +
-            '-' +
-            flavorName +
-            r'\s*\*/\s*=\s*\{[^}]*?baseConfigurationReference\s*=\s*(\w+)\s*/\*([^*]*)\*/\s*;',
+        [
+          r'\w+\s*/\*\s*',
+          mode,
+          '-',
+          flavorName,
+          r'\s*\*/\s*=\s*\{[^}]*?baseConfigurationReference\s*=\s*(\w+)\s*/\*([^*]*)\*/\s*;',
+        ].join(),
         dotAll: true,
       );
 
