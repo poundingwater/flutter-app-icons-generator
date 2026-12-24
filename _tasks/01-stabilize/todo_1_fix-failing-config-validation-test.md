@@ -4,23 +4,24 @@
 
 ## Summary
 
-`dart test` has one failing test: `ConfigValidator.validate` runs only in `pipeline_runner.dart`, so `YamlConfigParser.parse` returns an invalid config. Validate inside the parser so no caller can skip it.
+`dart test` has one failing test: `config_parser_test.dart` ("throws ConfigValidationException when neither all_platforms nor foreground provided"). `ConfigValidator.validate` runs only in `pipeline_runner.dart` (line 68, right after `_configParser.parse`), so `YamlConfigParser.parse` returns an invalid config. Decide where validation belongs, then make code and test agree.
 
 ## Files
 
 - lib/src/config/yaml_config_parser.dart
+- lib/src/config/config_validator.dart
 - lib/src/cli/pipeline_runner.dart
 - test/config/config_parser_test.dart
 
 ## Steps
 
-- [ ] Call `ConfigValidator.validate(config)` at the end of `YamlConfigParser.parse`.
-- [ ] Remove the call at `pipeline_runner.dart:68`.
-- [ ] Run `dart test`; adjust other parser tests that build intentionally partial configs.
-- [ ] Do not weaken the failing test's assertion.
+- [ ] Choose and record here (a) validate inside `YamlConfigParser.parse`, so no caller can skip it, or (b) keep validation in the pipeline and change the test to call `ConfigValidator.validate(parser.parse(...))`. The validator's doc comment currently describes the parser as structural checks only and the validator as semantic checks, so option (b) matches the documented design. Option (a) removes a way to misuse the API.
+- [ ] Confirm nothing between parse and validate in `pipeline_runner.dart` changes the config (CLI overrides, flavor resolution). If something does, choose (b).
+- [ ] Apply the choice. Keep exactly one call site of `ConfigValidator.validate` in `lib/` for (a), and keep the test's assertion strength.
+- [ ] Update other parser tests that build intentionally partial configs.
 - [ ] Run `make verify`.
 
 ## Acceptance
 
 - `make verify` passes.
-- `ConfigValidator.validate` has exactly one call site in `lib/`.
+- The decision and its reason are written under this task's Steps.
