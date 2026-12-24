@@ -16,8 +16,8 @@ class AndroidSplashGenerator implements SplashGenerator {
   AndroidSplashGenerator({
     DefaultImageProcessor? imageProcessor,
     DefaultImageOptimizer? imageOptimizer,
-  })  : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
-        _imageOptimizer = imageOptimizer ?? const DefaultImageOptimizer();
+  }) : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
+       _imageOptimizer = imageOptimizer ?? const DefaultImageOptimizer();
 
   final DefaultImageProcessor _imageProcessor;
   final DefaultImageOptimizer _imageOptimizer;
@@ -27,15 +27,19 @@ class AndroidSplashGenerator implements SplashGenerator {
       'android/app/src/${flavorName ?? "main"}/res';
 
   @override
-  Future<void> generate(SplashConfig config, String projectRoot,
-      {String? flavorName}) async {
+  Future<void> generate(
+    SplashConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
     final sourceImage = await _imageProcessor.loadAndValidate(config.imagePath);
 
     // Use the source image directly — Android handles scaling.
     final pngBytes = _imageOptimizer.encodePng(sourceImage);
 
-    final outputDir =
-        Directory('$projectRoot/${_getResPath(flavorName)}/drawable');
+    final outputDir = Directory(
+      '$projectRoot/${_getResPath(flavorName)}/drawable',
+    );
     if (!outputDir.existsSync()) {
       outputDir.createSync(recursive: true);
     }

@@ -85,10 +85,12 @@ class FlavorDartGenerator {
   /// - A static `F` class with `appFlavor` accessor and convenience getters.
   String _generateFlavorsFile(Set<String> flavors) {
     final enumValues = flavors.join(',\n  ');
-    final titleCases = flavors.map((f) {
-      final capitalized = f[0].toUpperCase() + f.substring(1);
-      return "      case Flavor.$f:\n        return '$capitalized';";
-    }).join('\n');
+    final titleCases = flavors
+        .map((f) {
+          final capitalized = f[0].toUpperCase() + f.substring(1);
+          return "      case Flavor.$f:\n        return '$capitalized';";
+        })
+        .join('\n');
 
     return '''enum Flavor {
   $enumValues,
@@ -159,19 +161,19 @@ FutureOr<void> main() async {
     }
 
     // Replace the return type with FutureOr<void>.
-    content = content.replaceFirst(
-      mainPattern,
-      'FutureOr<void> main()',
-    );
+    content = content.replaceFirst(mainPattern, 'FutureOr<void> main()');
     modified = true;
 
     // Add `import 'dart:async';` if not present.
     if (!content.contains("import 'dart:async'")) {
       // Insert at the top, before other imports.
-      final firstImportMatch =
-          RegExp(r"^import\s+'", multiLine: true).firstMatch(content);
+      final firstImportMatch = RegExp(
+        r"^import\s+'",
+        multiLine: true,
+      ).firstMatch(content);
       if (firstImportMatch != null) {
-        content = content.substring(0, firstImportMatch.start) +
+        content =
+            content.substring(0, firstImportMatch.start) +
             "import 'dart:async';\n\n" +
             content.substring(firstImportMatch.start);
       } else {

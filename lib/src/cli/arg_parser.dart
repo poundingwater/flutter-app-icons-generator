@@ -35,7 +35,8 @@ class CliArgParser {
   /// Prints usage/help information to stdout.
   void printUsage() {
     stdout.writeln(
-        'flutter_app_icons_generator — App Icon & Splash Screen Generator');
+      'flutter_app_icons_generator — App Icon & Splash Screen Generator',
+    );
     stdout.writeln('');
     stdout.writeln('Usage: dart run flutter_app_icons_generator [options]');
     stdout.writeln('');

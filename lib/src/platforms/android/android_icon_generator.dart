@@ -19,8 +19,8 @@ class AndroidIconGenerator implements IconGenerator {
   AndroidIconGenerator({
     DefaultImageProcessor? imageProcessor,
     DefaultImageOptimizer? imageOptimizer,
-  })  : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
-        _imageOptimizer = imageOptimizer ?? const DefaultImageOptimizer();
+  }) : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
+       _imageOptimizer = imageOptimizer ?? const DefaultImageOptimizer();
 
   final DefaultImageProcessor _imageProcessor;
   final DefaultImageOptimizer _imageOptimizer;
@@ -30,13 +30,19 @@ class AndroidIconGenerator implements IconGenerator {
       'android/app/src/${flavorName ?? "main"}/res';
 
   @override
-  Future<void> generate(ResolvedIconConfig config, String projectRoot,
-      {String? flavorName}) async {
+  Future<void> generate(
+    ResolvedIconConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
     if (config.isAdaptive) {
       await _generateAdaptiveIcons(config, projectRoot, flavorName);
     } else if (config.foregroundPath != null) {
       await _generateStandardIcons(
-          config.foregroundPath!, projectRoot, flavorName);
+        config.foregroundPath!,
+        projectRoot,
+        flavorName,
+      );
     }
   }
 
@@ -58,8 +64,9 @@ class AndroidIconGenerator implements IconGenerator {
       final resized = _imageProcessor.resize(opaqueImage, size, size);
       final pngBytes = _imageOptimizer.encodePng(resized);
 
-      final outputDir =
-          Directory('$projectRoot/${_getResPath(flavorName)}/$bucketDir');
+      final outputDir = Directory(
+        '$projectRoot/${_getResPath(flavorName)}/$bucketDir',
+      );
       if (!outputDir.existsSync()) {
         outputDir.createSync(recursive: true);
       }
@@ -76,12 +83,15 @@ class AndroidIconGenerator implements IconGenerator {
     String projectRoot,
     String? flavorName,
   ) async {
-    final foregroundImage =
-        await _imageProcessor.loadAndValidate(config.foregroundPath!);
+    final foregroundImage = await _imageProcessor.loadAndValidate(
+      config.foregroundPath!,
+    );
 
     // Generate standard icons using a composited version.
-    final compositedImage =
-        await _createCompositedImage(foregroundImage, config);
+    final compositedImage = await _createCompositedImage(
+      foregroundImage,
+      config,
+    );
     final opaqueComposited = _imageProcessor.hasTransparency(compositedImage)
         ? _imageProcessor.removeAlpha(compositedImage)
         : compositedImage;
@@ -93,8 +103,9 @@ class AndroidIconGenerator implements IconGenerator {
       final resized = _imageProcessor.resize(opaqueComposited, size, size);
       final pngBytes = _imageOptimizer.encodePng(resized);
 
-      final outputDir =
-          Directory('$projectRoot/${_getResPath(flavorName)}/$bucketDir');
+      final outputDir = Directory(
+        '$projectRoot/${_getResPath(flavorName)}/$bucketDir',
+      );
       if (!outputDir.existsSync()) {
         outputDir.createSync(recursive: true);
       }
@@ -118,8 +129,11 @@ class AndroidIconGenerator implements IconGenerator {
       final safeZoneSize = (canvasSize * contentScale).round();
 
       // Resize the foreground to fit within the safe zone.
-      final resizedForeground =
-          _imageProcessor.resize(foregroundImage, safeZoneSize, safeZoneSize);
+      final resizedForeground = _imageProcessor.resize(
+        foregroundImage,
+        safeZoneSize,
+        safeZoneSize,
+      );
 
       // Create a transparent canvas at the full adaptive size.
       final canvas = img.Image(
@@ -134,8 +148,9 @@ class AndroidIconGenerator implements IconGenerator {
 
       final pngBytes = _imageOptimizer.encodePng(canvas);
 
-      final outputDir =
-          Directory('$projectRoot/${_getResPath(flavorName)}/$bucketDir');
+      final outputDir = Directory(
+        '$projectRoot/${_getResPath(flavorName)}/$bucketDir',
+      );
       if (!outputDir.existsSync()) {
         outputDir.createSync(recursive: true);
       }
@@ -156,8 +171,9 @@ class AndroidIconGenerator implements IconGenerator {
         final resized = _imageProcessor.resize(bgImage, size, size);
         final pngBytes = _imageOptimizer.encodePng(resized);
 
-        final outputDir =
-            Directory('$projectRoot/${_getResPath(flavorName)}/$bucketDir');
+        final outputDir = Directory(
+          '$projectRoot/${_getResPath(flavorName)}/$bucketDir',
+        );
         if (!outputDir.existsSync()) {
           outputDir.createSync(recursive: true);
         }
@@ -173,7 +189,10 @@ class AndroidIconGenerator implements IconGenerator {
     // Generate colors.xml if background is a color.
     if (config.background is BackgroundColor) {
       _generateColorsXml(
-          config.background! as BackgroundColor, projectRoot, flavorName);
+        config.background! as BackgroundColor,
+        projectRoot,
+        flavorName,
+      );
     }
   }
 
@@ -253,9 +272,13 @@ class AndroidIconGenerator implements IconGenerator {
 
   /// Generates the adaptive icon XML descriptor.
   void _generateAdaptiveXml(
-      ResolvedIconConfig config, String projectRoot, String? flavorName) {
-    final outputDir =
-        Directory('$projectRoot/${_getResPath(flavorName)}/mipmap-anydpi-v26');
+    ResolvedIconConfig config,
+    String projectRoot,
+    String? flavorName,
+  ) {
+    final outputDir = Directory(
+      '$projectRoot/${_getResPath(flavorName)}/mipmap-anydpi-v26',
+    );
     if (!outputDir.existsSync()) {
       outputDir.createSync(recursive: true);
     }
@@ -264,7 +287,8 @@ class AndroidIconGenerator implements IconGenerator {
         ? '@color/ic_launcher_background'
         : '@mipmap/ic_launcher_background';
 
-    final xml = '''<?xml version="1.0" encoding="utf-8"?>
+    final xml =
+        '''<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="$backgroundDrawable"/>
     <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
@@ -278,9 +302,13 @@ class AndroidIconGenerator implements IconGenerator {
   /// Generates or updates `values/colors.xml` with the adaptive icon
   /// background color.
   void _generateColorsXml(
-      BackgroundColor background, String projectRoot, String? flavorName) {
-    final valuesDir =
-        Directory('$projectRoot/${_getResPath(flavorName)}/values');
+    BackgroundColor background,
+    String projectRoot,
+    String? flavorName,
+  ) {
+    final valuesDir = Directory(
+      '$projectRoot/${_getResPath(flavorName)}/values',
+    );
     if (!valuesDir.existsSync()) {
       valuesDir.createSync(recursive: true);
     }
@@ -297,18 +325,19 @@ class AndroidIconGenerator implements IconGenerator {
 
       final updatedContent =
           existingContent.contains('name="ic_launcher_background"')
-              ? existingContent.replaceFirst(
-                  RegExp(r'<color name="ic_launcher_background">.*?</color>'),
-                  '<color name="ic_launcher_background">$colorValue</color>',
-                )
-              : existingContent.replaceFirst(
-                  '</resources>',
-                  '$colorEntry\n</resources>',
-                );
+          ? existingContent.replaceFirst(
+              RegExp(r'<color name="ic_launcher_background">.*?</color>'),
+              '<color name="ic_launcher_background">$colorValue</color>',
+            )
+          : existingContent.replaceFirst(
+              '</resources>',
+              '$colorEntry\n</resources>',
+            );
 
       colorsFile.writeAsStringSync(updatedContent);
     } else {
-      final xml = '''<?xml version="1.0" encoding="utf-8"?>
+      final xml =
+          '''<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">$colorValue</color>
 </resources>

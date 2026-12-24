@@ -38,8 +38,9 @@ class FlavorParser {
       // Check if 'bundle_identifier' is provided
       final bundleIdentifier = flavorData['bundle_identifier'] as String?;
       if (bundleIdentifier == null || bundleIdentifier.trim().isEmpty) {
-        throw ConfigValidationException(
-            ['flavors.$flavorName.bundle_identifier']);
+        throw ConfigValidationException([
+          'flavors.$flavorName.bundle_identifier',
+        ]);
       }
 
       // Check for duplicate bundle identifiers
@@ -63,7 +64,7 @@ class FlavorParser {
 
       if (!flavorConfig.isValid) {
         throw ConfigValidationException([
-          'flavors.$flavorName.icon.all_platforms or flavors.$flavorName.icon.foreground'
+          'flavors.$flavorName.icon.all_platforms or flavors.$flavorName.icon.foreground',
         ]);
       }
 

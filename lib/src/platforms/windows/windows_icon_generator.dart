@@ -20,24 +20,26 @@ class WindowsIconGenerator implements IconGenerator {
   WindowsIconGenerator({
     DefaultImageProcessor? imageProcessor,
     DefaultImageOptimizer? imageOptimizer,
-  })  : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
-        _imageOptimizer = imageOptimizer ?? const DefaultImageOptimizer();
+  }) : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
+       _imageOptimizer = imageOptimizer ?? const DefaultImageOptimizer();
 
   final DefaultImageProcessor _imageProcessor;
   final DefaultImageOptimizer _imageOptimizer;
 
   @override
-  Future<void> generate(ResolvedIconConfig config, String projectRoot,
-      {String? flavorName}) async {
+  Future<void> generate(
+    ResolvedIconConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
     if (config.foregroundPath == null) {
-      throw ArgumentError(
-        'ResolvedIconConfig must have foregroundPath set.',
-      );
+      throw ArgumentError('ResolvedIconConfig must have foregroundPath set.');
     }
 
     // Load the foreground image — keep transparency intact for Windows.
-    final sourceImage =
-        await _imageProcessor.loadAndValidate(config.foregroundPath!);
+    final sourceImage = await _imageProcessor.loadAndValidate(
+      config.foregroundPath!,
+    );
 
     // Encode as ICO with all required sizes (transparency preserved).
     final icoBytes = _imageOptimizer.encodeIco(

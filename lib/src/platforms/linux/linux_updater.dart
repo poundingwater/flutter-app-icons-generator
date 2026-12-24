@@ -15,10 +15,7 @@ class LinuxUpdater implements PlatformUpdater {
   static const String _iconFileName = 'app_icon.png';
 
   /// Candidate runner file names in order of preference.
-  static const List<String> _runnerFileNames = [
-    'my_application.cc',
-    'main.cc',
-  ];
+  static const List<String> _runnerFileNames = ['my_application.cc', 'main.cc'];
 
   @override
   Future<void> update(String projectRoot, {String? flavorName}) async {
@@ -52,10 +49,7 @@ class LinuxUpdater implements PlatformUpdater {
   /// Finds the first matching runner file in [linuxDir].
   File? _findRunnerFile(Directory linuxDir) {
     // Check both the linux root and linux/runner subdirectory.
-    final searchDirs = [
-      linuxDir,
-      Directory('${linuxDir.path}/runner'),
-    ];
+    final searchDirs = [linuxDir, Directory('${linuxDir.path}/runner')];
 
     for (final dir in searchDirs) {
       if (!dir.existsSync()) continue;

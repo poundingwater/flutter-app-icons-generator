@@ -20,24 +20,26 @@ class LinuxIconGenerator implements IconGenerator {
   LinuxIconGenerator({
     DefaultImageProcessor? imageProcessor,
     DefaultImageOptimizer? imageOptimizer,
-  })  : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
-        _imageOptimizer = imageOptimizer ?? const DefaultImageOptimizer();
+  }) : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
+       _imageOptimizer = imageOptimizer ?? const DefaultImageOptimizer();
 
   final DefaultImageProcessor _imageProcessor;
   final DefaultImageOptimizer _imageOptimizer;
 
   @override
-  Future<void> generate(ResolvedIconConfig config, String projectRoot,
-      {String? flavorName}) async {
+  Future<void> generate(
+    ResolvedIconConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
     if (config.foregroundPath == null) {
-      throw ArgumentError(
-        'ResolvedIconConfig must have foregroundPath set.',
-      );
+      throw ArgumentError('ResolvedIconConfig must have foregroundPath set.');
     }
 
     // Load the foreground image.
-    final foregroundImage =
-        await _imageProcessor.loadAndValidate(config.foregroundPath!);
+    final foregroundImage = await _imageProcessor.loadAndValidate(
+      config.foregroundPath!,
+    );
 
     // Composite onto background if provided.
     final img.Image sourceImage;

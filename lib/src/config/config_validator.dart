@@ -32,16 +32,11 @@ class ConfigValidator {
   }
 
   /// Ensures at least one icon source is configured (when no flavors).
-  static void _validateIconSources(
-    AppIconsConfig config,
-    List<String> errors,
-  ) {
+  static void _validateIconSources(AppIconsConfig config, List<String> errors) {
     if (config.flavors.isNotEmpty) return;
 
     if (!config.isValid) {
-      errors.add(
-        'icon.all_platforms or icon.foreground is required',
-      );
+      errors.add('icon.all_platforms or icon.foreground is required');
     }
   }
 
@@ -58,10 +53,7 @@ class ConfigValidator {
   }
 
   /// Validates each platform override's padding range.
-  static void _validatePlatformOverrides(
-    IconConfig icon,
-    List<String> errors,
-  ) {
+  static void _validatePlatformOverrides(IconConfig icon, List<String> errors) {
     for (final entry in icon.platformOverrides.entries) {
       final platform = entry.key;
       final override = entry.value;

@@ -137,8 +137,9 @@ class AndroidUpdater implements PlatformUpdater {
       final config = entry.value;
       buffer.writeln('        create("$name") {');
       buffer.writeln('            dimension = "app"');
-      buffer
-          .writeln('            applicationId = "${config.bundleIdentifier}"');
+      buffer.writeln(
+        '            applicationId = "${config.bundleIdentifier}"',
+      );
       buffer.writeln('        }');
     }
 

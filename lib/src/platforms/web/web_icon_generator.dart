@@ -42,17 +42,19 @@ class WebIconGenerator implements IconGenerator {
   final DefaultImageOptimizer imageOptimizer;
 
   @override
-  Future<void> generate(ResolvedIconConfig config, String projectRoot,
-      {String? flavorName}) async {
+  Future<void> generate(
+    ResolvedIconConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
     if (config.foregroundPath == null) {
-      throw ArgumentError(
-        'ResolvedIconConfig must have foregroundPath set.',
-      );
+      throw ArgumentError('ResolvedIconConfig must have foregroundPath set.');
     }
 
     // Load the foreground image.
-    final foregroundImage =
-        await imageProcessor.loadAndValidate(config.foregroundPath!);
+    final foregroundImage = await imageProcessor.loadAndValidate(
+      config.foregroundPath!,
+    );
 
     // Ensure output directories exist.
     final webDir = Directory('$projectRoot/web');
@@ -107,8 +109,9 @@ class WebIconGenerator implements IconGenerator {
       WebSizes.maskableSmall,
     );
     final maskableSmallBytes = imageOptimizer.encodePng(maskableSmall);
-    File('$projectRoot/web/icons/Icon-maskable-192.png')
-        .writeAsBytesSync(maskableSmallBytes);
+    File(
+      '$projectRoot/web/icons/Icon-maskable-192.png',
+    ).writeAsBytesSync(maskableSmallBytes);
 
     final maskableLarge = imageProcessor.resize(
       compositedImage,
@@ -116,8 +119,9 @@ class WebIconGenerator implements IconGenerator {
       WebSizes.maskableLarge,
     );
     final maskableLargeBytes = imageOptimizer.encodePng(maskableLarge);
-    File('$projectRoot/web/icons/Icon-maskable-512.png')
-        .writeAsBytesSync(maskableLargeBytes);
+    File(
+      '$projectRoot/web/icons/Icon-maskable-512.png',
+    ).writeAsBytesSync(maskableLargeBytes);
   }
 
   /// Composites the foreground onto the background with padding.

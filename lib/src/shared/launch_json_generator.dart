@@ -47,17 +47,18 @@ class LaunchJsonGenerator {
 
     if (flavors.isEmpty) {
       // No flavors — generate a simple default set.
-      configurations.addAll(_buildConfigurations(
-        flavorName: null,
-        program: 'lib/main.dart',
-      ));
+      configurations.addAll(
+        _buildConfigurations(flavorName: null, program: 'lib/main.dart'),
+      );
     } else {
       // Generate configurations for each flavor.
       for (final flavor in flavors) {
-        configurations.addAll(_buildConfigurations(
-          flavorName: flavor,
-          program: 'lib/main_$flavor.dart',
-        ));
+        configurations.addAll(
+          _buildConfigurations(
+            flavorName: flavor,
+            program: 'lib/main_$flavor.dart',
+          ),
+        );
       }
     }
 
@@ -87,8 +88,9 @@ class LaunchJsonGenerator {
 
     for (final mode in modes) {
       final modeName = mode[0].toUpperCase() + mode.substring(1);
-      final displayName =
-          flavorName != null ? '$flavorName $modeName' : modeName;
+      final displayName = flavorName != null
+          ? '$flavorName $modeName'
+          : modeName;
 
       final config = <String, dynamic>{
         'name': displayName,

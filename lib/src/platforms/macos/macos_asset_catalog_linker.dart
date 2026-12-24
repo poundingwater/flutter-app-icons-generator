@@ -65,7 +65,8 @@ class MacosAssetCatalogLinker {
     String buildFileId,
     String fileRefId,
   ) {
-    final entry = '\t\t$buildFileId /* $_comment */ = '
+    final entry =
+        '\t\t$buildFileId /* $_comment */ = '
         '{isa = PBXBuildFile; fileRef = $fileRefId '
         '/* Assets.xcassets */; };';
 
@@ -118,8 +119,9 @@ class MacosAssetCatalogLinker {
       final blockBody = blockMatch.group(2)!;
 
       // Identify the app target (not test bundle, not extension).
-      if (!blockBody
-          .contains('productType = "com.apple.product-type.application"')) {
+      if (!blockBody.contains(
+        'productType = "com.apple.product-type.application"',
+      )) {
         continue;
       }
 
@@ -138,10 +140,9 @@ class MacosAssetCatalogLinker {
 
   /// Given the buildPhases list content, finds the Resources phase ID.
   String? _extractResourcesPhaseId(String content, String phasesListBody) {
-    final phaseIds = RegExp(r'(\w+)\s*/\*')
-        .allMatches(phasesListBody)
-        .map((m) => m.group(1)!)
-        .toList();
+    final phaseIds = RegExp(
+      r'(\w+)\s*/\*',
+    ).allMatches(phasesListBody).map((m) => m.group(1)!).toList();
 
     for (final id in phaseIds) {
       final phasePattern = RegExp(

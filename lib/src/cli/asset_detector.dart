@@ -14,14 +14,16 @@ class AssetDetector {
     final detected = <String>[];
 
     for (final platform in config.platforms) {
-      final supportsFlavors = platform == Platform.android ||
+      final supportsFlavors =
+          platform == Platform.android ||
           platform == Platform.ios ||
           platform == Platform.macos;
 
       if (config.flavors.isNotEmpty && supportsFlavors) {
         for (final flavorName in config.flavors.keys) {
-          detected
-              .addAll(_detectPlatformAssets(platform, projectRoot, flavorName));
+          detected.addAll(
+            _detectPlatformAssets(platform, projectRoot, flavorName),
+          );
         }
       } else {
         detected.addAll(_detectPlatformAssets(platform, projectRoot, null));
@@ -33,7 +35,10 @@ class AssetDetector {
 
   /// Detects existing generated assets for a specific platform.
   List<String> _detectPlatformAssets(
-      Platform platform, String projectRoot, String? flavorName) {
+    Platform platform,
+    String projectRoot,
+    String? flavorName,
+  ) {
     final detected = <String>[];
 
     switch (platform) {
@@ -83,7 +88,8 @@ class AssetDetector {
                 .any((f) => f.path.endsWith('.icns'));
             if (hasIcns) {
               detected.add(
-                  'macOS legacy .icns icon (will be migrated to asset catalog)');
+                'macOS legacy .icns icon (will be migrated to asset catalog)',
+              );
             }
           }
         }
@@ -101,8 +107,9 @@ class AssetDetector {
         }
 
       case Platform.windows:
-        final windowsIcon =
-            File('$projectRoot/windows/runner/resources/app_icon.ico');
+        final windowsIcon = File(
+          '$projectRoot/windows/runner/resources/app_icon.ico',
+        );
         if (windowsIcon.existsSync()) {
           detected.add('Windows icon (app_icon.ico)');
         }

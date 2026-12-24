@@ -19,8 +19,8 @@ class IosSplashGenerator implements SplashGenerator {
   IosSplashGenerator({
     DefaultImageProcessor? imageProcessor,
     DefaultImageOptimizer? imageOptimizer,
-  })  : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
-        _imageOptimizer = imageOptimizer ?? DefaultImageOptimizer();
+  }) : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
+       _imageOptimizer = imageOptimizer ?? DefaultImageOptimizer();
 
   final DefaultImageProcessor _imageProcessor;
   final DefaultImageOptimizer _imageOptimizer;
@@ -30,14 +30,18 @@ class IosSplashGenerator implements SplashGenerator {
 
   /// The relative path within the project root for the iOS LaunchImage asset set.
   String _getAssetPath(String? flavorName) {
-    final splashName =
-        flavorName != null ? 'LaunchImage-$flavorName' : 'LaunchImage';
+    final splashName = flavorName != null
+        ? 'LaunchImage-$flavorName'
+        : 'LaunchImage';
     return 'ios/Runner/Assets.xcassets/$splashName.imageset';
   }
 
   @override
-  Future<void> generate(SplashConfig config, String projectRoot,
-      {String? flavorName}) async {
+  Future<void> generate(
+    SplashConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
     // Load the source splash image.
     final sourceImage = await _imageProcessor.loadAndValidate(config.imagePath);
 
@@ -67,26 +71,11 @@ class IosSplashGenerator implements SplashGenerator {
   String _generateContentsJson() {
     final contents = {
       'images': [
-        {
-          'filename': splashFilename,
-          'idiom': 'universal',
-          'scale': '1x',
-        },
-        {
-          'filename': splashFilename,
-          'idiom': 'universal',
-          'scale': '2x',
-        },
-        {
-          'filename': splashFilename,
-          'idiom': 'universal',
-          'scale': '3x',
-        },
+        {'filename': splashFilename, 'idiom': 'universal', 'scale': '1x'},
+        {'filename': splashFilename, 'idiom': 'universal', 'scale': '2x'},
+        {'filename': splashFilename, 'idiom': 'universal', 'scale': '3x'},
       ],
-      'info': {
-        'author': 'flutter_app_icons_generator',
-        'version': 1,
-      },
+      'info': {'author': 'flutter_app_icons_generator', 'version': 1},
     };
 
     const encoder = JsonEncoder.withIndent('  ');

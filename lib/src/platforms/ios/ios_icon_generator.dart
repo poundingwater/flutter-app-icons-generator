@@ -18,8 +18,8 @@ class IosIconGenerator implements IconGenerator {
   IosIconGenerator({
     DefaultImageProcessor? imageProcessor,
     DefaultImageOptimizer? imageOptimizer,
-  })  : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
-        _imageOptimizer = imageOptimizer ?? DefaultImageOptimizer();
+  }) : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
+       _imageOptimizer = imageOptimizer ?? DefaultImageOptimizer();
 
   final DefaultImageProcessor _imageProcessor;
   final DefaultImageOptimizer _imageOptimizer;
@@ -34,17 +34,19 @@ class IosIconGenerator implements IconGenerator {
   }
 
   @override
-  Future<void> generate(ResolvedIconConfig config, String projectRoot,
-      {String? flavorName}) async {
+  Future<void> generate(
+    ResolvedIconConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
     if (config.foregroundPath == null) {
-      throw ArgumentError(
-        'ResolvedIconConfig must have foregroundPath set.',
-      );
+      throw ArgumentError('ResolvedIconConfig must have foregroundPath set.');
     }
 
     // Load the foreground image.
-    final foregroundImage =
-        await _imageProcessor.loadAndValidate(config.foregroundPath!);
+    final foregroundImage = await _imageProcessor.loadAndValidate(
+      config.foregroundPath!,
+    );
 
     // Composite onto background if provided, otherwise use foreground directly.
     final img.Image sourceImage;
@@ -161,10 +163,7 @@ class IosIconGenerator implements IconGenerator {
           'size': '1024x1024',
         },
       ],
-      'info': {
-        'author': 'flutter_app_icons_generator',
-        'version': 1,
-      },
+      'info': {'author': 'flutter_app_icons_generator', 'version': 1},
     };
 
     const encoder = JsonEncoder.withIndent('  ');

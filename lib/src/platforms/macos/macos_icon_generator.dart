@@ -52,16 +52,18 @@ class MacosIconGenerator implements IconGenerator {
   }
 
   @override
-  Future<void> generate(ResolvedIconConfig config, String projectRoot,
-      {String? flavorName}) async {
+  Future<void> generate(
+    ResolvedIconConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
     if (config.foregroundPath == null) {
-      throw ArgumentError(
-        'ResolvedIconConfig must have foregroundPath set.',
-      );
+      throw ArgumentError('ResolvedIconConfig must have foregroundPath set.');
     }
 
-    final foregroundImage =
-        await imageProcessor.loadAndValidate(config.foregroundPath!);
+    final foregroundImage = await imageProcessor.loadAndValidate(
+      config.foregroundPath!,
+    );
 
     // Composite onto background if provided.
     final img.Image sourceImage;
@@ -81,8 +83,9 @@ class MacosIconGenerator implements IconGenerator {
         : sourceImage;
 
     // Ensure the asset catalog output directory exists.
-    final outputDir =
-        Directory('$projectRoot/${_getAssetCatalogPath(flavorName)}');
+    final outputDir = Directory(
+      '$projectRoot/${_getAssetCatalogPath(flavorName)}',
+    );
     if (!outputDir.existsSync()) {
       outputDir.createSync(recursive: true);
     }

@@ -29,8 +29,11 @@ class MacosSplashGenerator implements SplashGenerator {
       'macos/Runner/Assets.xcassets/LaunchImage.imageset';
 
   @override
-  Future<void> generate(SplashConfig config, String projectRoot,
-      {String? flavorName}) async {
+  Future<void> generate(
+    SplashConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
     // Load the source splash image. the splash source image.
     final sourceImage = await imageProcessor.loadAndValidate(config.imagePath);
 
@@ -60,15 +63,9 @@ class MacosSplashGenerator implements SplashGenerator {
   String _generateContentsJson() {
     final contents = {
       'images': [
-        {
-          'filename': 'splash.png',
-          'idiom': 'universal',
-        },
+        {'filename': 'splash.png', 'idiom': 'universal'},
       ],
-      'info': {
-        'author': 'flutter_app_icons_generator',
-        'version': 1,
-      },
+      'info': {'author': 'flutter_app_icons_generator', 'version': 1},
     };
 
     const encoder = JsonEncoder.withIndent('  ');

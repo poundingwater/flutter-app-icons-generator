@@ -31,7 +31,8 @@ class FlavorPrinter {
       }
       if (icon.background != null) {
         buffer.writeln(
-            '      background: ${backgroundToString(icon.background!)}');
+          '      background: ${backgroundToString(icon.background!)}',
+        );
       }
       if (icon.foregroundPadding != null) {
         buffer.writeln('      foreground_padding: ${icon.foregroundPadding}');
@@ -42,11 +43,13 @@ class FlavorPrinter {
         buffer.writeln('        foreground: ${override.value.foregroundPath}');
         if (override.value.background != null) {
           buffer.writeln(
-              '        background: ${backgroundToString(override.value.background!)}');
+            '        background: ${backgroundToString(override.value.background!)}',
+          );
         }
         if (override.value.foregroundPadding != null) {
           buffer.writeln(
-              '        foreground_padding: ${override.value.foregroundPadding}');
+            '        foreground_padding: ${override.value.foregroundPadding}',
+          );
         }
       }
 

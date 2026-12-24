@@ -165,8 +165,9 @@ class MacosLegacyIconCleaner {
     }
 
     dict.children.add(XmlElement(XmlName.parts('key'), [], [XmlText(keyName)]));
-    dict.children
-        .add(XmlElement(XmlName.parts('string'), [], [XmlText(value)]));
+    dict.children.add(
+      XmlElement(XmlName.parts('string'), [], [XmlText(value)]),
+    );
     return true;
   }
 

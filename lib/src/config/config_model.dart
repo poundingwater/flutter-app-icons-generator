@@ -7,10 +7,7 @@ class AppIconsConfig {
     required this.icon,
     this.splash,
     this.flavors = const {},
-    this.platforms = const {
-      Platform.android,
-      Platform.ios,
-    },
+    this.platforms = const {Platform.android, Platform.ios},
   });
 
   /// Icon configuration (required: at least one source).
@@ -59,7 +56,11 @@ class AppIconsConfig {
 
   @override
   int get hashCode => Object.hash(
-      icon, splash, _mapHash(flavors), Object.hashAllUnordered(platforms));
+    icon,
+    splash,
+    _mapHash(flavors),
+    Object.hashAllUnordered(platforms),
+  );
 
   @override
   String toString() =>
@@ -123,8 +124,9 @@ class IconConfig {
 
     final resolvedForeground =
         override?.foregroundPath ?? foregroundPath ?? allPlatforms;
-    final resolvedBackground =
-        override != null ? (override.background ?? background) : background;
+    final resolvedBackground = override != null
+        ? (override.background ?? background)
+        : background;
     final resolvedPadding = override != null
         ? (override.foregroundPadding ?? foregroundPadding)
         : foregroundPadding;
@@ -152,8 +154,13 @@ class IconConfig {
   }
 
   @override
-  int get hashCode => Object.hash(allPlatforms, foregroundPath, background,
-      foregroundPadding, platformOverrides);
+  int get hashCode => Object.hash(
+    allPlatforms,
+    foregroundPath,
+    background,
+    foregroundPadding,
+    platformOverrides,
+  );
 
   @override
   String toString() =>
@@ -287,10 +294,7 @@ class BackgroundColor extends BackgroundConfig {
 
 /// Splash screen configuration.
 class SplashConfig {
-  const SplashConfig({
-    required this.imagePath,
-    this.backgroundColor,
-  });
+  const SplashConfig({required this.imagePath, this.backgroundColor});
 
   /// Path to the splash source image.
   final String imagePath;
@@ -299,10 +303,7 @@ class SplashConfig {
   final String? backgroundColor;
 
   /// Creates a copy of this config with the given fields replaced.
-  SplashConfig copyWith({
-    String? imagePath,
-    String? backgroundColor,
-  }) {
+  SplashConfig copyWith({String? imagePath, String? backgroundColor}) {
     return SplashConfig(
       imagePath: imagePath ?? this.imagePath,
       backgroundColor: backgroundColor ?? this.backgroundColor,

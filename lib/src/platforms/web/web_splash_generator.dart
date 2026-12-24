@@ -36,8 +36,11 @@ class WebSplashGenerator implements SplashGenerator {
   static const int splashSize = 512;
 
   @override
-  Future<void> generate(SplashConfig config, String projectRoot,
-      {String? flavorName}) async {
+  Future<void> generate(
+    SplashConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
     // Load and validate the source splash image.
     final sourceImage = await imageProcessor.loadAndValidate(config.imagePath);
 
@@ -95,7 +98,8 @@ class WebSplashGenerator implements SplashGenerator {
     content = content.replaceAll(existingElementRegex, '');
 
     // Build the splash style block.
-    final splashStyle = '''
+    final splashStyle =
+        '''
   <style id="$splashStyleId">
     #$splashElementId {
       position: fixed;

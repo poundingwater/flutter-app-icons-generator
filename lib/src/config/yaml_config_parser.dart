@@ -129,9 +129,7 @@ class YamlConfigParser implements ConfigParser {
       if (platformNode == null) continue;
 
       if (platformNode is! YamlMap) {
-        throw ConfigParseException(
-          'Expected "icon.$platformKey" to be a map',
-        );
+        throw ConfigParseException('Expected "icon.$platformKey" to be a map');
       }
 
       final platformForeground = platformNode['foreground'] as String?;
@@ -214,10 +212,7 @@ class YamlConfigParser implements ConfigParser {
 
     final backgroundColor = splashNode['background_color'] as String?;
 
-    return SplashConfig(
-      imagePath: imagePath,
-      backgroundColor: backgroundColor,
-    );
+    return SplashConfig(imagePath: imagePath, backgroundColor: backgroundColor);
   }
 
   /// Parses the optional `platforms` list.

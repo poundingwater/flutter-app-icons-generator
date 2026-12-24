@@ -40,19 +40,19 @@ class CliRunner {
     LaunchJsonGenerator? launchJsonGenerator,
     FlavorDartGenerator? flavorDartGenerator,
     String? Function()? promptOverride,
-  })  : _configParser = configParser ?? const YamlConfigParser(),
-        _configPrinter = configPrinter ?? YamlConfigPrinter(),
-        _assetCleaner = assetCleaner ?? DefaultAssetCleaner(),
-        _iconGenerators = iconGenerators ?? DefaultFactories.iconGenerators(),
-        _platformUpdaters =
-            platformUpdaters ?? DefaultFactories.platformUpdaters(),
-        _splashGenerators =
-            splashGenerators ?? DefaultFactories.splashGenerators(),
-        _launchJsonGenerator =
-            launchJsonGenerator ?? const LaunchJsonGenerator(),
-        _flavorDartGenerator =
-            flavorDartGenerator ?? const FlavorDartGenerator(),
-        _promptOverride = promptOverride;
+  }) : _configParser = configParser ?? const YamlConfigParser(),
+       _configPrinter = configPrinter ?? YamlConfigPrinter(),
+       _assetCleaner = assetCleaner ?? DefaultAssetCleaner(),
+       _iconGenerators = iconGenerators ?? DefaultFactories.iconGenerators(),
+       _platformUpdaters =
+           platformUpdaters ?? DefaultFactories.platformUpdaters(),
+       _splashGenerators =
+           splashGenerators ?? DefaultFactories.splashGenerators(),
+       _launchJsonGenerator =
+           launchJsonGenerator ?? const LaunchJsonGenerator(),
+       _flavorDartGenerator =
+           flavorDartGenerator ?? const FlavorDartGenerator(),
+       _promptOverride = promptOverride;
 
   final ConfigParser _configParser;
   final ConfigPrinter _configPrinter;
@@ -122,8 +122,10 @@ class CliRunner {
     final configFile = File(configPath);
 
     if (configFile.existsSync()) {
-      stdout.write('⚠️  Config file already exists: $configPath\n'
-          'Overwrite? [y/N] ');
+      stdout.write(
+        '⚠️  Config file already exists: $configPath\n'
+        'Overwrite? [y/N] ',
+      );
       final response = _readLine()?.trim().toLowerCase() ?? '';
       if (response != 'y' && response != 'yes') {
         logger.info('Aborted.');

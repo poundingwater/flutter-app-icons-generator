@@ -43,7 +43,10 @@ class MacosPbxprojPatcher {
   }
 
   String _addXcconfigFileRefs(
-      String content, String flavorName, _FlavorIds ids) {
+    String content,
+    String flavorName,
+    _FlavorIds ids,
+  ) {
     final entries = [
       '\t\t${ids.debugXcconfigRef} /* Debug-$flavorName.xcconfig */ = '
           '{isa = PBXFileReference; lastKnownFileType = text.xcconfig; '
@@ -69,7 +72,10 @@ class MacosPbxprojPatcher {
   }
 
   String _cloneProjectConfigs(
-      String content, String flavorName, _FlavorIds ids) {
+    String content,
+    String flavorName,
+    _FlavorIds ids,
+  ) {
     final projectListMatch = RegExp(
       r'\/\* Build configuration list for PBXProject "Runner" \*\/ = \{[^}]*?buildConfigurations = \(\s*([^)]+)\)',
       dotAll: true,
@@ -111,7 +117,10 @@ class MacosPbxprojPatcher {
   }
 
   String _cloneTargetConfigs(
-      String content, String flavorName, _FlavorIds ids) {
+    String content,
+    String flavorName,
+    _FlavorIds ids,
+  ) {
     final targetListMatch = RegExp(
       r'\/\* Build configuration list for PBXNativeTarget "Runner" \*\/ = \{[^}]*?buildConfigurations = \(\s*([^)]+)\)',
       dotAll: true,
@@ -210,13 +219,15 @@ class MacosPbxprojPatcher {
     if (quotedMatches.isNotEmpty) {
       final lastMatch = quotedMatches.last;
       final indent = lastMatch.group(1)!;
-      block = block.substring(0, lastMatch.start) +
+      block =
+          block.substring(0, lastMatch.start) +
           '\n${indent}name = "$newName";\n' +
           block.substring(lastMatch.end);
     } else if (unquotedMatches.isNotEmpty) {
       final lastMatch = unquotedMatches.last;
       final indent = lastMatch.group(1)!;
-      block = block.substring(0, lastMatch.start) +
+      block =
+          block.substring(0, lastMatch.start) +
           '\n${indent}name = "$newName";\n' +
           block.substring(lastMatch.end);
     }
@@ -241,7 +252,10 @@ class MacosPbxprojPatcher {
   }
 
   String _appendToConfigList(
-      String content, String listType, List<String> entries) {
+    String content,
+    String listType,
+    List<String> entries,
+  ) {
     final pattern = RegExp(
       '(\\/\\* Build configuration list for $listType "Runner" \\*\\/ = \\{[^}]*?buildConfigurations = \\([^)]*?)((\\s*)\\);)',
       dotAll: true,
@@ -296,16 +310,19 @@ class MacosPbxprojPatcher {
 
       // Update baseConfigurationReference comments to the new name format
       content = content.replaceAllMapped(
-        RegExp(r'baseConfigurationReference\s*=\s*' +
-            refId +
-            r'\s*/\*([^*]*)\*/\s*;'),
+        RegExp(
+          r'baseConfigurationReference\s*=\s*' +
+              refId +
+              r'\s*/\*([^*]*)\*/\s*;',
+        ),
         (match) =>
             'baseConfigurationReference = $refId /* $mode-$flavorName.xcconfig */;',
       );
 
       // Find and update the PBXFileReference line to point to the new filename and path
-      final fileRefPattern = RegExp(refId +
-          r'\s*/\*[^*]*\*/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]+?\};');
+      final fileRefPattern = RegExp(
+        refId + r'\s*/\*[^*]*\*/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]+?\};',
+      );
 
       if (fileRefPattern.hasMatch(content)) {
         content = content.replaceFirst(
@@ -322,15 +339,15 @@ class MacosPbxprojPatcher {
 /// Deterministic IDs for a single macOS flavor's artifacts.
 class _FlavorIds {
   _FlavorIds(String flavor)
-      : projectDebug = _hash(flavor, 'project', 'debug'),
-        projectRelease = _hash(flavor, 'project', 'release'),
-        projectProfile = _hash(flavor, 'project', 'profile'),
-        targetDebug = _hash(flavor, 'target', 'debug'),
-        targetRelease = _hash(flavor, 'target', 'release'),
-        targetProfile = _hash(flavor, 'target', 'profile'),
-        debugXcconfigRef = _hash(flavor, 'fileref', 'debug'),
-        releaseXcconfigRef = _hash(flavor, 'fileref', 'release'),
-        profileXcconfigRef = _hash(flavor, 'fileref', 'profile');
+    : projectDebug = _hash(flavor, 'project', 'debug'),
+      projectRelease = _hash(flavor, 'project', 'release'),
+      projectProfile = _hash(flavor, 'project', 'profile'),
+      targetDebug = _hash(flavor, 'target', 'debug'),
+      targetRelease = _hash(flavor, 'target', 'release'),
+      targetProfile = _hash(flavor, 'target', 'profile'),
+      debugXcconfigRef = _hash(flavor, 'fileref', 'debug'),
+      releaseXcconfigRef = _hash(flavor, 'fileref', 'release'),
+      profileXcconfigRef = _hash(flavor, 'fileref', 'profile');
 
   final String projectDebug;
   final String projectRelease;

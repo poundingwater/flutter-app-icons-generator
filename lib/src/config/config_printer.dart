@@ -51,7 +51,8 @@ class YamlConfigPrinter implements ConfigPrinter {
       }
       if (entry.value.foregroundPadding != null) {
         buffer.writeln(
-            '    foreground_padding: ${entry.value.foregroundPadding}');
+          '    foreground_padding: ${entry.value.foregroundPadding}',
+        );
       }
     }
 
@@ -61,17 +62,20 @@ class YamlConfigPrinter implements ConfigPrinter {
       buffer.writeln('splash:');
       buffer.writeln('  image: ${config.splash!.imagePath}');
       if (config.splash!.backgroundColor != null) {
-        buffer
-            .writeln('  background_color: "${config.splash!.backgroundColor}"');
+        buffer.writeln(
+          '  background_color: "${config.splash!.backgroundColor}"',
+        );
       }
     }
 
     // Flavors section
     if (config.flavors.isNotEmpty) {
-      buffer.write(FlavorPrinter.printFlavors(
-        config.flavors,
-        backgroundToString: _backgroundToString,
-      ));
+      buffer.write(
+        FlavorPrinter.printFlavors(
+          config.flavors,
+          backgroundToString: _backgroundToString,
+        ),
+      );
     }
 
     // Platforms section (only if not the default set)

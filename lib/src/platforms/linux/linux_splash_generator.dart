@@ -27,11 +27,15 @@ class LinuxSplashGenerator implements SplashGenerator {
   static const int splashSize = 512;
 
   @override
-  Future<void> generate(SplashConfig config, String projectRoot,
-      {String? flavorName}) async {
+  Future<void> generate(
+    SplashConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
     // Load and validate the splash source image.
-    final img.Image sourceImage =
-        await imageProcessor.loadAndValidate(config.imagePath);
+    final img.Image sourceImage = await imageProcessor.loadAndValidate(
+      config.imagePath,
+    );
 
     // Resize to 512x512 for a reasonable splash image size.
     final resized = imageProcessor.resize(sourceImage, splashSize, splashSize);

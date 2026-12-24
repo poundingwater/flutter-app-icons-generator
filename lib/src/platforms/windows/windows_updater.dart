@@ -44,9 +44,7 @@ class WindowsUpdater implements PlatformUpdater {
   String _ensureIconReference(String content) {
     // Pattern to match: IDI_APP_ICON ICON "some/path/to/icon.ico"
     // The pattern accounts for optional whitespace variations.
-    final iconPattern = RegExp(
-      r'(IDI_APP_ICON\s+ICON\s+)"([^"]*)"',
-    );
+    final iconPattern = RegExp(r'(IDI_APP_ICON\s+ICON\s+)"([^"]*)"');
 
     if (!iconPattern.hasMatch(content)) {
       // Pattern not found — custom setup, skip.
