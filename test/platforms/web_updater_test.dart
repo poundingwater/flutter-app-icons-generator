@@ -23,17 +23,19 @@ void main() {
       webDir.createSync(recursive: true);
 
       final manifestFile = File('${webDir.path}/manifest.json');
-      manifestFile.writeAsStringSync(jsonEncode({
-        'name': 'My App',
-        'short_name': 'MyApp',
-        'start_url': '.',
-        'display': 'standalone',
-        'background_color': '#0175C2',
-        'theme_color': '#0175C2',
-        'icons': [
-          {'src': 'old-icon.png', 'sizes': '64x64', 'type': 'image/png'},
-        ],
-      }));
+      manifestFile.writeAsStringSync(
+        jsonEncode({
+          'name': 'My App',
+          'short_name': 'MyApp',
+          'start_url': '.',
+          'display': 'standalone',
+          'background_color': '#0175C2',
+          'theme_color': '#0175C2',
+          'icons': [
+            {'src': 'old-icon.png', 'sizes': '64x64', 'type': 'image/png'},
+          ],
+        }),
+      );
 
       await updater.update(tempDir.path);
 

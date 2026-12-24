@@ -11,8 +11,8 @@ import 'package:test/test.dart';
 String _buildPbxproj({bool includeAssetCatalogBuildFile = false}) {
   final buildFileEntry = includeAssetCatalogBuildFile
       ? '\t\tBBBBBBBB00000001 /* Assets.xcassets in Resources */ = '
-          '{isa = PBXBuildFile; fileRef = AAAA000011112222 '
-          '/* Assets.xcassets */; };\n'
+            '{isa = PBXBuildFile; fileRef = AAAA000011112222 '
+            '/* Assets.xcassets */; };\n'
       : '';
 
   return '''
@@ -73,8 +73,9 @@ void main() {
   late MacosAssetCatalogLinker linker;
 
   setUp(() {
-    tempDir =
-        Directory.systemTemp.createTempSync('macos_asset_catalog_linker_');
+    tempDir = Directory.systemTemp.createTempSync(
+      'macos_asset_catalog_linker_',
+    );
     linker = MacosAssetCatalogLinker();
   });
 
@@ -83,8 +84,9 @@ void main() {
   });
 
   test('adds Assets.xcassets to Runner build phase, not RunnerTests', () {
-    final pbxprojFile =
-        File('${tempDir.path}/macos/Runner.xcodeproj/project.pbxproj');
+    final pbxprojFile = File(
+      '${tempDir.path}/macos/Runner.xcodeproj/project.pbxproj',
+    );
     pbxprojFile.parent.createSync(recursive: true);
     pbxprojFile.writeAsStringSync(_buildPbxproj());
 
@@ -105,10 +107,7 @@ void main() {
       dotAll: true,
     ).firstMatch(updated);
     expect(runnerPhase, isNotNull);
-    expect(
-      runnerPhase!.group(1),
-      contains('Assets.xcassets in Resources'),
-    );
+    expect(runnerPhase!.group(1), contains('Assets.xcassets in Resources'));
 
     // RunnerTests phase must NOT have the entry.
     final testsPhase = RegExp(
@@ -123,8 +122,9 @@ void main() {
   });
 
   test('skips when Assets.xcassets already in Resources build phase', () {
-    final pbxprojFile =
-        File('${tempDir.path}/macos/Runner.xcodeproj/project.pbxproj');
+    final pbxprojFile = File(
+      '${tempDir.path}/macos/Runner.xcodeproj/project.pbxproj',
+    );
     pbxprojFile.parent.createSync(recursive: true);
     final original = _buildPbxproj(includeAssetCatalogBuildFile: true);
     pbxprojFile.writeAsStringSync(original);
@@ -139,8 +139,9 @@ void main() {
   });
 
   test('skips when Assets.xcassets has no PBXFileReference', () {
-    final pbxprojFile =
-        File('${tempDir.path}/macos/Runner.xcodeproj/project.pbxproj');
+    final pbxprojFile = File(
+      '${tempDir.path}/macos/Runner.xcodeproj/project.pbxproj',
+    );
     pbxprojFile.parent.createSync(recursive: true);
     final original = '''
 /* Begin PBXBuildFile section */

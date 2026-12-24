@@ -22,11 +22,7 @@ class TestImage {
 
   /// Converts to an img.Image with RGBA pixel data.
   img.Image toImage() {
-    final image = img.Image(
-      width: width,
-      height: height,
-      numChannels: 4,
-    );
+    final image = img.Image(width: width, height: height, numChannels: 4);
 
     var i = 0;
     for (var y = 0; y < height; y++) {
@@ -130,10 +126,16 @@ void main() {
         final result = processor.removeAlpha(source);
 
         // Verify output dimensions match input
-        expect(result.width, equals(source.width),
-            reason: 'Output width must match input width');
-        expect(result.height, equals(source.height),
-            reason: 'Output height must match input height');
+        expect(
+          result.width,
+          equals(source.width),
+          reason: 'Output width must match input width',
+        );
+        expect(
+          result.height,
+          equals(source.height),
+          reason: 'Output height must match input height',
+        );
 
         // Verify every pixel
         var pixelIndex = 0;
@@ -147,9 +149,11 @@ void main() {
             final srcA = sourcePixelData[3];
 
             // Property: All output pixels must be fully opaque
-            expect(outputPixel.a.toInt(), equals(255),
-                reason:
-                    'Pixel ($x, $y) alpha must be 255, got ${outputPixel.a}');
+            expect(
+              outputPixel.a.toInt(),
+              equals(255),
+              reason: 'Pixel ($x, $y) alpha must be 255, got ${outputPixel.a}',
+            );
 
             // Property: RGB values must match the alpha-composite formula
             // with ±1 tolerance for rounding differences

@@ -6,6 +6,7 @@ import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 import 'package:flutter_app_icons_generator/src/core/icon_generator.dart';
 import 'package:flutter_app_icons_generator/src/core/image_optimizer.dart';
 import 'package:flutter_app_icons_generator/src/core/image_processor.dart';
+import 'package:flutter_app_icons_generator/src/platforms/macos/macos_contents_json.dart';
 
 /// macOS icon generator using the modern Asset Catalog approach.
 ///
@@ -27,23 +28,6 @@ class MacosIconGenerator implements IconGenerator {
 
   /// Image optimizer for PNG encoding.
   final ImageOptimizer imageOptimizer;
-
-  /// Required icon sizes for macOS asset catalog with their scale factors.
-  ///
-  /// Each entry is (point size, scale factor). The pixel size is
-  /// pointSize × scale.
-  static const List<(int, int)> _iconSizes = [
-    (16, 1),
-    (16, 2),
-    (32, 1),
-    (32, 2),
-    (128, 1),
-    (128, 2),
-    (256, 1),
-    (256, 2),
-    (512, 1),
-    (512, 2),
-  ];
 
   /// Returns the asset catalog output path for the given flavor.
   String _getAssetCatalogPath(String? flavorName) {
@@ -91,16 +75,16 @@ class MacosIconGenerator implements IconGenerator {
     }
 
     // Generate individual PNG files for the asset catalog.
-    for (final (pointSize, scale) in _iconSizes) {
+    for (final (pointSize, scale) in macosIconSizes) {
       final pixelSize = pointSize * scale;
       final resized = imageProcessor.resize(opaqueImage, pixelSize, pixelSize);
       final pngBytes = imageOptimizer.encodePng(resized);
-      final filename = _pngFilename(pointSize, scale);
+      final filename = macosPngFilename(pointSize, scale);
       File('${outputDir.path}/$filename').writeAsBytesSync(pngBytes);
     }
 
     // Generate the Contents.json manifest with individual PNG entries.
-    final contentsJson = _generateContentsJson();
+    final contentsJson = macosContentsJson();
     final contentsFile = File('${outputDir.path}/Contents.json');
     contentsFile.writeAsStringSync(contentsJson);
   }
@@ -164,39 +148,5 @@ class MacosIconGenerator implements IconGenerator {
     final g = (value >> 8) & 0xFF;
     final b = value & 0xFF;
     return img.ColorRgba8(r, g, b, a);
-  }
-
-  /// Returns the PNG filename for a given point size and scale factor.
-  String _pngFilename(int pointSize, int scale) {
-    return 'app_icon_${pointSize}x$pointSize${scale > 1 ? '@${scale}x' : ''}.png';
-  }
-
-  /// Generates a Contents.json manifest with individual PNG entries
-  /// at all required sizes and scale factors.
-  ///
-  /// This format is understood natively by the asset catalog compiler
-  /// and produces no warnings.
-  String _generateContentsJson() {
-    final entries = <String>[];
-    for (final (pointSize, scale) in _iconSizes) {
-      final filename = _pngFilename(pointSize, scale);
-      entries.add('''    {
-      "filename" : "$filename",
-      "idiom" : "mac",
-      "scale" : "${scale}x",
-      "size" : "${pointSize}x$pointSize"
-    }''');
-    }
-
-    return '''{
-  "images" : [
-${entries.join(',\n')}
-  ],
-  "info" : {
-    "author" : "flutter_app_icons_generator",
-    "version" : 1
-  }
-}
-''';
   }
 }

@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'package:flutter_app_icons_generator/src/flavors/flavor_dart_templates.dart';
+import 'package:flutter_app_icons_generator/src/flavors/flavor_main_dart_updater.dart';
+
 /// Generates flavor-related Dart source files in the user's Flutter project.
 ///
 /// When flavors are configured, this scaffolds the standard entry point
@@ -43,7 +46,7 @@ class FlavorDartGenerator {
     // 1. Generate lib/flavors.dart
     final flavorsFile = File('$projectRoot/lib/flavors.dart');
     if (!flavorsFile.existsSync()) {
-      flavorsFile.writeAsStringSync(_generateFlavorsFile(flavors));
+      flavorsFile.writeAsStringSync(FlavorDartTemplates.flavorsFile(flavors));
       createdFiles.add('lib/flavors.dart');
     } else {
       skippedFiles.add('lib/flavors.dart');
@@ -54,7 +57,7 @@ class FlavorDartGenerator {
       final entryFile = File('$projectRoot/lib/main_$flavor.dart');
       if (!entryFile.existsSync()) {
         entryFile.writeAsStringSync(
-          _generateFlavorEntryPoint(flavor, packageName),
+          FlavorDartTemplates.entryPoint(flavor, packageName),
         );
         createdFiles.add('lib/main_$flavor.dart');
       } else {
@@ -66,7 +69,7 @@ class FlavorDartGenerator {
     //    so flavor entry points can `await runner.main()`.
     final mainFile = File('$projectRoot/lib/main.dart');
     if (mainFile.existsSync()) {
-      final updated = _updateMainDartSignature(mainFile);
+      final updated = FlavorMainDartUpdater.update(mainFile);
       if (updated) {
         createdFiles.add('lib/main.dart (updated)');
       }
@@ -76,116 +79,6 @@ class FlavorDartGenerator {
       createdFiles: createdFiles,
       skippedFiles: skippedFiles,
     );
-  }
-
-  /// Generates the content of `lib/flavors.dart`.
-  ///
-  /// Defines:
-  /// - A `Flavor` enum with one value per flavor name.
-  /// - A static `F` class with `appFlavor` accessor and convenience getters.
-  String _generateFlavorsFile(Set<String> flavors) {
-    final enumValues = flavors.join(',\n  ');
-    final titleCases = flavors
-        .map((f) {
-          final capitalized = f[0].toUpperCase() + f.substring(1);
-          return "      case Flavor.$f:\n        return '$capitalized';";
-        })
-        .join('\n');
-
-    return '''enum Flavor {
-  $enumValues,
-}
-
-class F {
-  static late final Flavor appFlavor;
-
-  static String get name => appFlavor.name;
-
-  static String get title {
-    switch (appFlavor) {
-$titleCases
-    }
-  }
-}
-''';
-  }
-
-  /// Generates a flavor-specific entry point (e.g., `lib/main_dev.dart`).
-  ///
-  /// This thin file sets `F.appFlavor` and delegates to the shared `main()`.
-  String _generateFlavorEntryPoint(String flavor, String packageName) {
-    return '''import 'dart:async';
-
-import 'package:$packageName/flavors.dart';
-
-import 'main.dart' as runner;
-
-FutureOr<void> main() async {
-  F.appFlavor = Flavor.$flavor;
-  await runner.main();
-}
-''';
-  }
-
-  /// Updates `lib/main.dart` to use `FutureOr<void>` return type on `main()`.
-  ///
-  /// This is required so flavor entry points can `await runner.main()`.
-  /// Also adds `import 'dart:async';` if not already present.
-  ///
-  /// Returns `true` if the file was modified, `false` if already correct.
-  bool _updateMainDartSignature(File mainFile) {
-    var content = mainFile.readAsStringSync();
-    var modified = false;
-
-    // Match common main() signatures that need updating.
-    // Handles: void main(), Future<void> main(), main()
-    final mainPattern = RegExp(
-      r'^((?:void|Future<void>)\s+)?main\s*\(\s*\)',
-      multiLine: true,
-    );
-
-    if (!mainPattern.hasMatch(content)) {
-      // Can't find a recognizable main() — leave it alone.
-      return false;
-    }
-
-    // Check if it already uses FutureOr<void>.
-    if (content.contains(RegExp(r'FutureOr<void>\s+main\s*\('))) {
-      // Already correct — just ensure dart:async import is present.
-      if (!content.contains("import 'dart:async'")) {
-        content = "import 'dart:async';\n\n$content";
-        mainFile.writeAsStringSync(content);
-        return true;
-      }
-      return false;
-    }
-
-    // Replace the return type with FutureOr<void>.
-    content = content.replaceFirst(mainPattern, 'FutureOr<void> main()');
-    modified = true;
-
-    // Add `import 'dart:async';` if not present.
-    if (!content.contains("import 'dart:async'")) {
-      // Insert at the top, before other imports.
-      final firstImportMatch = RegExp(
-        r"^import\s+'",
-        multiLine: true,
-      ).firstMatch(content);
-      if (firstImportMatch != null) {
-        content =
-            content.substring(0, firstImportMatch.start) +
-            "import 'dart:async';\n\n" +
-            content.substring(firstImportMatch.start);
-      } else {
-        content = "import 'dart:async';\n\n$content";
-      }
-      modified = true;
-    }
-
-    if (modified) {
-      mainFile.writeAsStringSync(content);
-    }
-    return modified;
   }
 }
 

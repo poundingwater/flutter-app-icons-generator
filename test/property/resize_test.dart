@@ -93,30 +93,40 @@ void main() {
   group('Property 6: Resize Produces Exact Target Dimensions', () {
     final processor = DefaultImageProcessor();
 
-    Glados(any.resizeTestCase, ExploreConfig(numRuns: 100))
-        .test('resize output has exactly the requested dimensions', (testCase) {
-      // Create a source image with the generated dimensions.
-      final source = img.Image(
-        width: testCase.sourceWidth,
-        height: testCase.sourceHeight,
-      );
+    Glados(any.resizeTestCase, ExploreConfig(numRuns: 100)).test(
+      'resize output has exactly the requested dimensions',
+      (testCase) {
+        // Create a source image with the generated dimensions.
+        final source = img.Image(
+          width: testCase.sourceWidth,
+          height: testCase.sourceHeight,
+        );
 
-      // Perform the resize.
-      final result = processor.resize(
-        source,
-        testCase.targetWidth,
-        testCase.targetHeight,
-      );
+        // Perform the resize.
+        final result = processor.resize(
+          source,
+          testCase.targetWidth,
+          testCase.targetHeight,
+        );
 
-      // Verify exact target dimensions.
-      expect(result.width, equals(testCase.targetWidth),
-          reason: 'Output width should be exactly ${testCase.targetWidth}, '
+        // Verify exact target dimensions.
+        expect(
+          result.width,
+          equals(testCase.targetWidth),
+          reason:
+              'Output width should be exactly ${testCase.targetWidth}, '
               'got ${result.width} '
-              '(source: ${testCase.sourceWidth}x${testCase.sourceHeight})');
-      expect(result.height, equals(testCase.targetHeight),
-          reason: 'Output height should be exactly ${testCase.targetHeight}, '
+              '(source: ${testCase.sourceWidth}x${testCase.sourceHeight})',
+        );
+        expect(
+          result.height,
+          equals(testCase.targetHeight),
+          reason:
+              'Output height should be exactly ${testCase.targetHeight}, '
               'got ${result.height} '
-              '(source: ${testCase.sourceWidth}x${testCase.sourceHeight})');
-    });
+              '(source: ${testCase.sourceWidth}x${testCase.sourceHeight})',
+        );
+      },
+    );
   });
 }

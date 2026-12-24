@@ -22,8 +22,9 @@ void main() {
 
   /// Helper to write a YAML config file in the temp directory.
   void writeConfig(String content) {
-    File('${tempDir.path}/flutter_app_icons_generator.yml')
-        .writeAsStringSync(content);
+    File(
+      '${tempDir.path}/flutter_app_icons_generator.yml',
+    ).writeAsStringSync(content);
   }
 
   group('YamlConfigParser', () {
@@ -65,16 +66,18 @@ icon:
         expect(config.icon.isAdaptive, isFalse);
       });
 
-      test('has no foreground or background when using combined image',
-          () async {
-        writeConfig('''
+      test(
+        'has no foreground or background when using combined image',
+        () async {
+          writeConfig('''
 icon:
   image: assets/icon.png
 ''');
-        final config = await parser.parse(tempDir.path);
-        expect(config.icon.foregroundPath, isNull);
-        expect(config.icon.background, isNull);
-      });
+          final config = await parser.parse(tempDir.path);
+          expect(config.icon.foregroundPath, isNull);
+          expect(config.icon.background, isNull);
+        },
+      );
     });
 
     group('icon config - adaptive icon', () {
@@ -130,8 +133,7 @@ icon:
         expect(config.icon.isAdaptive, isFalse);
       });
 
-      test(
-          'throws ConfigValidationException when neither all_platforms '
+      test('throws ConfigValidationException when neither all_platforms '
           'nor foreground provided', () {
         writeConfig('''
 icon:
@@ -241,10 +243,11 @@ platforms:
         expect(config.icon.isAdaptive, isTrue);
         expect(config.splash, isNotNull);
         expect(config.platforms.length, 3);
-        expect(
-          config.platforms,
-          {Platform.android, Platform.ios, Platform.web},
-        );
+        expect(config.platforms, {
+          Platform.android,
+          Platform.ios,
+          Platform.web,
+        });
       });
     });
   });

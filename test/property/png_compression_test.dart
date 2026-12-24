@@ -71,10 +71,16 @@ void main() {
         expect(decoded, isNotNull, reason: 'Decoded image should not be null');
 
         // Verify dimensions are preserved
-        expect(decoded!.width, equals(originalImage.width),
-            reason: 'Width should be preserved after PNG round-trip');
-        expect(decoded.height, equals(originalImage.height),
-            reason: 'Height should be preserved after PNG round-trip');
+        expect(
+          decoded!.width,
+          equals(originalImage.width),
+          reason: 'Width should be preserved after PNG round-trip',
+        );
+        expect(
+          decoded.height,
+          equals(originalImage.height),
+          reason: 'Height should be preserved after PNG round-trip',
+        );
 
         // Verify every pixel is identical
         for (var y = 0; y < originalImage.height; y++) {
@@ -82,14 +88,26 @@ void main() {
             final originalPixel = originalImage.getPixel(x, y);
             final decodedPixel = decoded.getPixel(x, y);
 
-            expect(decodedPixel.r.toInt(), equals(originalPixel.r.toInt()),
-                reason: 'Red channel mismatch at ($x, $y)');
-            expect(decodedPixel.g.toInt(), equals(originalPixel.g.toInt()),
-                reason: 'Green channel mismatch at ($x, $y)');
-            expect(decodedPixel.b.toInt(), equals(originalPixel.b.toInt()),
-                reason: 'Blue channel mismatch at ($x, $y)');
-            expect(decodedPixel.a.toInt(), equals(originalPixel.a.toInt()),
-                reason: 'Alpha channel mismatch at ($x, $y)');
+            expect(
+              decodedPixel.r.toInt(),
+              equals(originalPixel.r.toInt()),
+              reason: 'Red channel mismatch at ($x, $y)',
+            );
+            expect(
+              decodedPixel.g.toInt(),
+              equals(originalPixel.g.toInt()),
+              reason: 'Green channel mismatch at ($x, $y)',
+            );
+            expect(
+              decodedPixel.b.toInt(),
+              equals(originalPixel.b.toInt()),
+              reason: 'Blue channel mismatch at ($x, $y)',
+            );
+            expect(
+              decodedPixel.a.toInt(),
+              equals(originalPixel.a.toInt()),
+              reason: 'Alpha channel mismatch at ($x, $y)',
+            );
           }
         }
       },

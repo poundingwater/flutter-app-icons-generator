@@ -84,7 +84,10 @@ void main() {
               isA<ImageDimensionException>()
                   .having((e) => e.actualWidth, 'actualWidth', equals(width))
                   .having(
-                      (e) => e.actualHeight, 'actualHeight', equals(height)),
+                    (e) => e.actualHeight,
+                    'actualHeight',
+                    equals(height),
+                  ),
             ),
           );
         }

@@ -32,8 +32,9 @@ void main() {
 </plist>
 ''');
 
-    final pbxprojFile =
-        File('${tempDir.path}/macos/Runner.xcodeproj/project.pbxproj');
+    final pbxprojFile = File(
+      '${tempDir.path}/macos/Runner.xcodeproj/project.pbxproj',
+    );
     pbxprojFile.parent.createSync(recursive: true);
     pbxprojFile.writeAsStringSync('''
 /* Begin PBXBuildFile section */
@@ -51,8 +52,9 @@ void main() {
 /* End PBXResourcesBuildPhase section */
 ''');
 
-    final icnsFile =
-        File('${tempDir.path}/macos/Runner/Assets.xcassets/AppIcon.icns');
+    final icnsFile = File(
+      '${tempDir.path}/macos/Runner/Assets.xcassets/AppIcon.icns',
+    );
     icnsFile.parent.createSync(recursive: true);
     icnsFile.writeAsStringSync('legacy icon');
 

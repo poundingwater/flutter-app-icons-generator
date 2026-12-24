@@ -1,3 +1,5 @@
+✅
+
 # 4. Split remaining oversized files
 
 **Depends on:** 03-file-size-refactors/todo_1
@@ -18,10 +20,12 @@ Other `lib/` files over 200 lines, plus five test files. The two pbxproj patcher
 
 ## Steps
 
-- [ ] Decide whether the 200-line rule applies to tests; write the decision here and in `AGENTS.md` (`08-docs/todo_1`).
-- [ ] Extract per-section parsers (icon, splash, flavors) from `yaml_config_parser.dart`.
-- [ ] Extract template strings from `flavor_dart_generator.dart`.
-- [ ] If the rule applies to tests, split the five test files by feature.
+- [x] Decide whether the 200-line rule applies to tests; write the decision here and in `AGENTS.md` (`08-docs/todo_1`).
+  - **Decision:** the 200-line limit applies to `lib/` and `bin/` only. Test files (201 to 287 lines, grouped by feature) are exempt, like fixtures. `08-docs/todo_1` must add this to `AGENTS.md`.
+- [x] Extract per-section parsers from `yaml_config_parser.dart` into `yaml_icon_section_parser.dart` and `yaml_section_parsers.dart` (splash, platforms). Flavors were already in `flavor_parser.dart`.
+- [x] Extract templates to `flavor_dart_templates.dart` and the main.dart rewrite to `flavor_main_dart_updater.dart`.
+- [x] `macos_icon_generator.dart` (202 after formatting) also exceeded the limit; moved sizes, filename and Contents.json to `platforms/macos/macos_contents_json.dart`.
+- [x] Rule does not apply to tests, so no test split.
 
 ## Acceptance
 

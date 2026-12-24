@@ -62,8 +62,11 @@ void main() {
 
       for (final filename in expectedFiles) {
         final file = File('${outputDir.path}/$filename');
-        expect(file.existsSync(), isTrue,
-            reason: '$filename should exist in asset catalog');
+        expect(
+          file.existsSync(),
+          isTrue,
+          reason: '$filename should exist in asset catalog',
+        );
       }
     });
 
@@ -103,13 +106,19 @@ void main() {
 
       // No .icns file should exist at the macos/ level.
       final icnsFile = File('${tempDir.path}/macos/AppIcon.icns');
-      expect(icnsFile.existsSync(), isFalse,
-          reason: 'Standalone .icns should not be generated');
+      expect(
+        icnsFile.existsSync(),
+        isFalse,
+        reason: 'Standalone .icns should not be generated',
+      );
 
       // No .icns file inside the appiconset either.
       final oldIcnsFile = File('${tempDir.path}/$macosAssetPath/app_icon.icns');
-      expect(oldIcnsFile.existsSync(), isFalse,
-          reason: 'No .icns file should be in the asset catalog');
+      expect(
+        oldIcnsFile.existsSync(),
+        isFalse,
+        reason: 'No .icns file should be in the asset catalog',
+      );
     });
 
     test('generates valid Contents.json with PNG entries', () async {
@@ -144,18 +153,22 @@ void main() {
       }
 
       // Verify specific entries.
-      final filenames =
-          images.map((e) => (e as Map<String, dynamic>)['filename']).toList();
+      final filenames = images
+          .map((e) => (e as Map<String, dynamic>)['filename'])
+          .toList();
       expect(filenames, contains('app_icon_16x16.png'));
       expect(filenames, contains('app_icon_16x16@2x.png'));
       expect(filenames, contains('app_icon_512x512.png'));
       expect(filenames, contains('app_icon_512x512@2x.png'));
 
       // Verify size and scale values for a specific entry.
-      final entry16at2x = images.firstWhere(
-        (e) =>
-            (e as Map<String, dynamic>)['filename'] == 'app_icon_16x16@2x.png',
-      ) as Map<String, dynamic>;
+      final entry16at2x =
+          images.firstWhere(
+                (e) =>
+                    (e as Map<String, dynamic>)['filename'] ==
+                    'app_icon_16x16@2x.png',
+              )
+              as Map<String, dynamic>;
       expect(entry16at2x['size'], equals('16x16'));
       expect(entry16at2x['scale'], equals('2x'));
     });
