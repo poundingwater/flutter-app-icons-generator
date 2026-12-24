@@ -162,3 +162,19 @@ class PbxprojParseException extends AppIconsException {
   String get message =>
       'Cannot parse pbxproj $path at line $line, column $column: $detail';
 }
+
+/// A `project.pbxproj` was not saved because a safety check or the write
+/// failed. The original file is left untouched.
+class PbxprojWriteException extends AppIconsException {
+  /// Creates the exception for [path] with the reason [detail].
+  PbxprojWriteException({required this.path, required this.detail});
+
+  /// File that was to be written.
+  final String path;
+
+  /// Why the save was aborted.
+  final String detail;
+
+  @override
+  String get message => 'Cannot save pbxproj $path: $detail';
+}
