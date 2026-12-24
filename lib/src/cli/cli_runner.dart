@@ -112,6 +112,7 @@ class CliRunner {
       launchJsonGenerator: _launchJsonGenerator,
       flavorDartGenerator: _flavorDartGenerator,
       readLine: _readLine,
+      skipGitCheck: args['skip-git-check'] as bool,
     );
     return pipeline.run(projectRoot, logger);
   }

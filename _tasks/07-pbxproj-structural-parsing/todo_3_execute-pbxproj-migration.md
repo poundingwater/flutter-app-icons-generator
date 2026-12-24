@@ -1,6 +1,6 @@
 # 3. Execute the pbxproj migration
 
-**Depends on:** 07-pbxproj-structural-parsing/todo_2, 02-tests-and-fixtures/todo_4, 05-dry-run/todo_2
+**Depends on:** 07-pbxproj-structural-parsing/todo_2, 02-tests-and-fixtures/todo_4, 05-git-safety-check/todo_1
 
 ## Summary
 

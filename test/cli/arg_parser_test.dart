@@ -12,6 +12,7 @@ void main() {
       expect(args['init'], isFalse);
       expect(args['verbose'], isFalse);
       expect(args['help'], isFalse);
+      expect(args['skip-git-check'], isFalse);
       expect(args['project-root'], isNull);
     });
   });

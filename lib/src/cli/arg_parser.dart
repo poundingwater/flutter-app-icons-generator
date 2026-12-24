@@ -19,6 +19,11 @@ class CliArgParser {
         negatable: false,
       )
       ..addFlag(
+        'skip-git-check',
+        help: 'Skip the warning about uncommitted native file changes.',
+        negatable: false,
+      )
+      ..addFlag(
         'help',
         abbr: 'h',
         help: 'Show usage information.',

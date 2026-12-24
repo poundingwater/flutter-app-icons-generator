@@ -39,6 +39,7 @@ void main() {
       launchJsonGenerator: const LaunchJsonGenerator(),
       flavorDartGenerator: const FlavorDartGenerator(),
       readLine: () => 'y',
+      skipGitCheck: true,
     );
 
     test('reports a missing config as a fatal error', () async {

@@ -2,6 +2,7 @@ import 'package:flutter_app_icons_generator/src/cli/confirm_overwrite_step.dart'
 import 'package:flutter_app_icons_generator/src/cli/flavor_files_step.dart';
 import 'package:flutter_app_icons_generator/src/cli/flavor_platform_configurator.dart';
 import 'package:flutter_app_icons_generator/src/cli/generate_assets_step.dart';
+import 'package:flutter_app_icons_generator/src/cli/git_status_step.dart';
 import 'package:flutter_app_icons_generator/src/cli/load_config_step.dart';
 import 'package:flutter_app_icons_generator/src/cli/logger.dart';
 import 'package:flutter_app_icons_generator/src/cli/pipeline_step.dart';
@@ -31,8 +32,10 @@ class PipelineRunner {
     required LaunchJsonGenerator launchJsonGenerator,
     required FlavorDartGenerator flavorDartGenerator,
     required String? Function() readLine,
+    bool skipGitCheck = false,
   }) : _steps = [
          LoadConfigStep(configParser),
+         GitStatusStep(skip: skipGitCheck),
          ConfirmOverwriteStep(readLine),
          StartTimerStep(),
          GenerateAssetsStep(

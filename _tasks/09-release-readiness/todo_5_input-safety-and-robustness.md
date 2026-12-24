@@ -1,6 +1,6 @@
 # 5. Input safety and robustness
 
-**Depends on:** 05-dry-run/todo_3
+**Depends on:** 05-git-safety-check/todo_1
 
 ## Summary
 
