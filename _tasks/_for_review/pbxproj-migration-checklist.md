@@ -10,12 +10,18 @@ Source: `07-pbxproj-structural-parsing/migrate-pbxproj-to-structural-parsing.md`
 
 ## Check before closing
 
-- [ ] Real-world pbxproj fixtures sourced with a suitable license (CocoaPods, Swift Package Manager, older `objectVersion`, extensions). Needed in 07a/todo_2.
-- [ ] Parse failures fail closed with a typed exception (07a/todo_2).
-- [ ] `save()` re-parses its output and replaces the file by atomic rename (07a/todo_4).
-- [ ] `glados` property tests: round-trip identity, mutation idempotency (07a/todo_4).
+- [x] Real-world pbxproj fixtures sourced with a suitable license (CocoaPods, Swift Package Manager, older `objectVersion`, extensions). Needed in 07a/todo_2.
+- [x] Parse failures fail closed with a typed exception (07a/todo_2).
+- [x] `save()` re-parses its output and replaces the file by atomic rename (07a/todo_4).
+- [x] `glados` property tests: round-trip identity, mutation idempotency (07a/todo_4).
 - [ ] You ran `xcodebuild -scheme Runner build` on flavored macOS and iOS projects, plus an extension project and a CocoaPods project (07a/todo_9).
 - [ ] `10-bugs-found-by-tests/todo_1` checked for overlap with 07a/todo_6 and todo_7.
-- [ ] Decision on `swift_version_resolver.dart` (migrate, or keep as an exception in AGENTS.md section 4E).
+- [x] Decision on `swift_version_resolver.dart` (kept as a read-only exception, recorded in AGENTS.md section 4E).
 - [ ] `AGENTS.md` pbxproj policy updated through `08-docs/todo_1`.
 - [ ] `make verify` passes.
+
+## Open (from 07a/todo_9)
+- [ ] Xcode builds by the user (see above): `todo_9` has the list. Record results in `07a/todo_9`.
+- [ ] Put ✅ on `07-pbxproj-structural-parsing/todo_3_execute-pbxproj-migration.md` after the builds pass.
+- [ ] Tick the migration doc's two open done conditions: Xcode build, and AGENTS.md section 4E wording (`08-docs/todo_1`).
+- [ ] Put ✅ on `07a-pbxproj-migration-execution/todo_9_validation-and-close-out.md`.

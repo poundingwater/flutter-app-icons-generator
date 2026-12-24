@@ -69,18 +69,18 @@ One box per file. A box is checked only when the file meets the per-file criteri
 - [x] `lib/src/platforms/ios/ios_pbxproj_patcher.dart`
 - [x] `lib/src/platforms/ios/ios_pbxproj_config_cloner.dart` (used by the iOS patcher)
 - [x] `lib/src/platforms/ios/ios_xcconfig_reference_updater.dart` (used by the iOS patcher)
-- [ ] `lib/src/shared/xcode/swift_version_resolver.dart` (read-only, migrate last or keep as an accepted exception)
+- [x] `lib/src/shared/xcode/swift_version_resolver.dart` (kept as read-only exception; read-only, migrate last or keep as an accepted exception)
 
 ## Done conditions
 
 The migration is done when all of these hold:
 
-- [ ] `grep -n RegExp` finds no match in any file of the checklist, except `swift_version_resolver.dart` if it is kept as an exception recorded in `AGENTS.md` section 4E.
-- [ ] Idempotency test is green: running the tool twice on each fixture produces identical `project.pbxproj` files.
-- [ ] Round-trip test is green on all 8 fixtures.
+- [x] `grep -n RegExp` finds no match in any file of the checklist, except `swift_version_resolver.dart` if it is kept as an exception recorded in `AGENTS.md` section 4E.
+- [x] Idempotency test is green: running the tool twice on each fixture produces identical `project.pbxproj` files.
+- [x] Round-trip test is green on all 8 fixtures.
 - [ ] At least one migrated project (flavored macOS) opens and builds in Xcode with `xcodebuild -scheme Runner build`.
-- [ ] Every file under `lib/src/shared/xcode/` is under 200 lines.
-- [ ] `make verify` passes.
+- [x] Every file under `lib/src/shared/xcode/` is under 200 lines.
+- [x] `make verify` passes.
 - [ ] `AGENTS.md` section 4E is updated: pbxproj regex is no longer legacy.
 
 ---
