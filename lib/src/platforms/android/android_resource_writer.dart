@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
+import 'package:flutter_app_icons_generator/src/platforms/android/android_colors_xml_editor.dart';
 
 /// Writes Android resource files (PNG, adaptive XML, colors.xml).
 class AndroidResourceWriter {
@@ -55,18 +56,8 @@ class AndroidResourceWriter {
 
     if (colorsFile.existsSync()) {
       final existingContent = colorsFile.readAsStringSync();
-      final colorEntry =
-          '    <color name="ic_launcher_background">$colorValue</color>';
-      final updatedContent =
-          existingContent.contains('name="ic_launcher_background"')
-          ? existingContent.replaceFirst(
-              RegExp(r'<color name="ic_launcher_background">.*?</color>'),
-              '<color name="ic_launcher_background">$colorValue</color>',
-            )
-          : existingContent.replaceFirst(
-              '</resources>',
-              '$colorEntry\n</resources>',
-            );
+      final updatedContent = const AndroidColorsXmlEditor()
+          .setLauncherBackground(existingContent, colorValue);
       colorsFile.writeAsStringSync(updatedContent);
     } else {
       final xml =

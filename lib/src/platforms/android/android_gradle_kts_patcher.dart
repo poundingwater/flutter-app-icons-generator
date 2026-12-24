@@ -2,6 +2,8 @@ import 'package:flutter_app_icons_generator/src/flavors/flavor_model.dart';
 import 'package:flutter_app_icons_generator/src/platforms/android/android_gradle_utils.dart';
 
 /// Patches Kotlin DSL `build.gradle.kts` content with `productFlavors`.
+///
+/// Gradle scripts are not XML, so this stays text-based.
 class AndroidGradleKtsPatcher {
   /// Creates an [AndroidGradleKtsPatcher].
   const AndroidGradleKtsPatcher();

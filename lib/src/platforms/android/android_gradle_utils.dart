@@ -1,4 +1,6 @@
 /// Shared helpers for patching Gradle build scripts (Groovy and Kotlin DSL).
+///
+/// Gradle scripts are not XML, so this stays text-based.
 library;
 
 final RegExp _defaultConfigPattern = RegExp(
