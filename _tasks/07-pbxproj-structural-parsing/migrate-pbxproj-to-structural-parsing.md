@@ -16,18 +16,72 @@ All `project.pbxproj` modifications across the codebase use regex-based string m
 
 ---
 
-## Scope & effort estimate
+## Status
 
-This is a **large architectural migration** spanning multiple weeks:
+- **Decision (todo_1):** build the parser in this repo. No library round-trips the 8 fixtures byte-identically (`xcode_parser` 3 of 8, `dart_xcodeproj` 0 of 8). See `todo_1_evaluate-existing-libraries.md`.
+- **Implementation:** not started. Tracked in `todo_3_execute-pbxproj-migration.md`.
+- **Execution plan:** `_tasks/07a-pbxproj-migration-execution/` (todo_1 to todo_9). Run it before `08-docs/todo_1` and `09-release-readiness/todo_4`.
+- **Reminders (production hardening, already in the 07a tasks):**
+  - Source real-world pbxproj fixtures (CocoaPods, Swift Package Manager, older `objectVersion`, extensions) with a license that allows it. Needed in 07a/todo_2.
+  - Parse failures must fail closed with a typed exception (07a/todo_2).
+  - `save()` re-parses its output and replaces the file by atomic rename (07a/todo_4).
+  - Add `glados` property tests: round-trip identity, mutation idempotency (07a/todo_4).
+  - Xcode build check by the user on flavored macOS and iOS projects, plus extension and CocoaPods projects (07a/todo_9).
+  - Check `10-bugs-found-by-tests/todo_1` for overlap with 07a/todo_6 and todo_7.
 
-- **Parser foundation**: ~3–5 files, ~800 lines of parser code
-- **Query/mutation API**: ~2–3 files, ~400 lines
-- **Migration of 6 existing files**: each requires rewrite of pbxproj manipulation logic
-- **Test fixtures**: real pbxproj files from multiple project configurations
-- **Validation**: byte-level comparison, Xcode build verification
+## Scope
+
+Build a lossless pbxproj parser (about 1,200 lines in 5 files) and migrate the files in the checklist below. Milestones:
+
+| Milestone | Deliverable                                                      |
+| --------- | ---------------------------------------------------------------- |
+| M0        | Round-trip test + tokenizer + read-only Runner Resources reader |
+| M1        | Parser foundation complete (Phase 1) |
+| M2        | Query layer (Phase 2) |
+| M3        | Mutation layer (Phase 3) |
+| M4        | Migrate the files in the checklist (Phase 4) |
+| M5        | Validation matrix and Xcode build (Phase 5) |
+
+
+## Prerequisites
+
+- [x] Fixtures from `_tasks/02-tests-and-fixtures/todo_1_native-file-fixtures.md` are committed: 8 files in `test/fixtures/variants/{ios,macos}/` (`default`, `flavored`, `with_extension`, `with_runner_tests`).
+- [ ] Round-trip test `test/shared/xcode/pbxproj_round_trip_test.dart` exists and is green on all 8 fixtures: parse then serialize unchanged gives byte-identical output. This is the first deliverable, before any query or mutation code.
+
+## Milestone 0: Runner Resources reader
+
+A read-only reader, built on the tokenizer, that returns the `PBXResourcesBuildPhase` of the `Runner` target (the target with `productType = "com.apple.product-type.application"`), including its source span.
+
+- [ ] `macos_asset_catalog_linker.dart` uses the reader to pick the phase, so `Assets.xcassets in Resources` can no longer land in `RunnerTests`. This fixes the known wrong-target bug before the full writer exists.
+- [ ] Regression test on `with_runner_tests.pbxproj` and `with_extension.pbxproj` (macOS): the build file is added only to the Runner phase, whatever the order of phases in the file.
+
+## Migration checklist
+
+One box per file. A box is checked only when the file meets the per-file criteria in Phase 4.
+
+- [ ] `lib/src/platforms/macos/macos_asset_catalog_linker.dart`
+- [ ] `lib/src/platforms/macos/macos_legacy_icon_cleaner.dart`
+- [ ] `lib/src/platforms/macos/macos_updater.dart`
+- [ ] `lib/src/platforms/ios/ios_updater.dart`
+- [ ] `lib/src/platforms/macos/macos_pbxproj_patcher.dart`
+- [ ] `lib/src/platforms/ios/ios_pbxproj_patcher.dart`
+- [ ] `lib/src/platforms/ios/ios_pbxproj_config_cloner.dart` (used by the iOS patcher)
+- [ ] `lib/src/platforms/ios/ios_xcconfig_reference_updater.dart` (used by the iOS patcher)
+- [ ] `lib/src/shared/xcode/swift_version_resolver.dart` (read-only, migrate last or keep as an accepted exception)
+
+## Done conditions
+
+The migration is done when all of these hold:
+
+- [ ] `grep -n RegExp` finds no match in any file of the checklist, except `swift_version_resolver.dart` if it is kept as an exception recorded in `AGENTS.md` section 4E.
+- [ ] Idempotency test is green: running the tool twice on each fixture produces identical `project.pbxproj` files.
+- [ ] Round-trip test is green on all 8 fixtures.
+- [ ] At least one migrated project (flavored macOS) opens and builds in Xcode with `xcodebuild -scheme Runner build`.
+- [ ] Every file under `lib/src/shared/xcode/` is under 200 lines.
+- [ ] `make verify` passes.
+- [ ] `AGENTS.md` section 4E is updated: pbxproj regex is no longer legacy.
 
 ---
-
 ## Current state
 
 Files doing regex-based pbxproj manipulation:
@@ -39,6 +93,7 @@ Files doing regex-based pbxproj manipulation:
 | `lib/src/platforms/macos/macos_updater.dart`              | Inject/replace `ASSETCATALOG_COMPILER_APPICON_NAME` in buildSettings        | Medium — multiple buildSettings blocks                |
 | `lib/src/platforms/macos/macos_pbxproj_patcher.dart`      | Clone build configs per flavor, add xcconfig file refs, update config lists | Very high — 300+ lines of regex, nested block cloning |
 | `lib/src/platforms/ios/ios_pbxproj_patcher.dart`          | Same as macOS patcher for iOS                                               | Very high — same complexity                           |
+| `lib/src/platforms/ios/ios_pbxproj_config_cloner.dart`, `lib/src/platforms/ios/ios_xcconfig_reference_updater.dart` | Config cloning and xcconfig references, called by the iOS patcher | Very high — part of the iOS patcher |
 | `lib/src/platforms/ios/ios_updater.dart`                  | Inject `ASSETCATALOG_COMPILER_APPICON_NAME` for iOS                         | Medium                                                |
 | `lib/src/shared/xcode/swift_version_resolver.dart`        | Read-only: extract `SWIFT_VERSION` from buildSettings                       | Low — read-only, regex is acceptable                  |
 
@@ -267,7 +322,7 @@ void cleanPbxproj(String projectRoot) {
 
 ## Migration plan (detailed)
 
-### Phase 1: Parser foundation (estimated: 3–4 days)
+### Phase 1: Parser foundation (M0 + M1)
 
 **Deliverables:**
 
@@ -279,7 +334,7 @@ void cleanPbxproj(String projectRoot) {
 
 - Can load a real `project.pbxproj` from `flutter create` and parse all sections
 - Can load a complex project with multiple targets, extensions, build configs
-- Round-trip: `parse → serialize` produces byte-identical output (no modifications)
+- Round-trip: `parse → serialize` produces byte-identical output on all 8 fixtures (no modifications)
 - Unit tests with fixture files covering: single target, multi-target, flavored project
 
 **Risks:**
@@ -289,7 +344,7 @@ void cleanPbxproj(String projectRoot) {
 - Array entries with and without trailing commas
 - Objects spread across one line vs multi-line
 
-### Phase 2: Query layer (estimated: 2–3 days)
+### Phase 2: Query layer (M2)
 
 **Deliverables:**
 
@@ -302,7 +357,7 @@ void cleanPbxproj(String projectRoot) {
 - `resourcesBuildPhase(target)` follows the ID chain correctly
 - `findFileReference(path: 'Assets.xcassets')` works regardless of section ordering
 
-### Phase 3: Mutation layer (estimated: 2–3 days)
+### Phase 3: Mutation layer (M3)
 
 **Deliverables:**
 
@@ -322,7 +377,7 @@ void cleanPbxproj(String projectRoot) {
 - Handling the case where a section doesn't exist yet (needs `/* Begin X section */` creation)
 - Orphan references after removal (build file removed but ID still in a phase's `files`)
 
-### Phase 4: Migrate existing code (estimated: 4–5 days)
+### Phase 4: Migrate existing code (M4)
 
 Migrate one file at a time. Each migration is a standalone PR.
 
@@ -333,7 +388,7 @@ Migrate one file at a time. Each migration is a standalone PR.
 | 3     | `macos_updater.dart`              | Field modification (buildSettings)      |
 | 4     | `ios_updater.dart`                | Same pattern as macOS updater           |
 | 5     | `macos_pbxproj_patcher.dart`      | Most complex — config cloning           |
-| 6     | `ios_pbxproj_patcher.dart`        | Same complexity as macOS patcher        |
+| 6     | `ios_pbxproj_patcher.dart` (with `ios_pbxproj_config_cloner.dart` and `ios_xcconfig_reference_updater.dart`) | Same complexity as macOS patcher |
 
 **Per-file acceptance criteria:**
 
@@ -341,7 +396,7 @@ Migrate one file at a time. Each migration is a standalone PR.
 - No regex patterns remain for pbxproj manipulation in that file
 - File stays under 200 lines
 
-### Phase 5: Validation (estimated: 2–3 days)
+### Phase 5: Validation (M5)
 
 **Test matrix:**
 
