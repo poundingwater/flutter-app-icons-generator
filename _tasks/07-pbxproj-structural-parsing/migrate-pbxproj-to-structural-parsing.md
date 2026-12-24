@@ -65,7 +65,7 @@ One box per file. A box is checked only when the file meets the per-file criteri
 - [x] `lib/src/platforms/macos/macos_legacy_icon_cleaner.dart`
 - [x] `lib/src/platforms/macos/macos_updater.dart`
 - [x] `lib/src/platforms/ios/ios_updater.dart`
-- [ ] `lib/src/platforms/macos/macos_pbxproj_patcher.dart`
+- [x] `lib/src/platforms/macos/macos_pbxproj_patcher.dart`
 - [ ] `lib/src/platforms/ios/ios_pbxproj_patcher.dart`
 - [ ] `lib/src/platforms/ios/ios_pbxproj_config_cloner.dart` (used by the iOS patcher)
 - [ ] `lib/src/platforms/ios/ios_xcconfig_reference_updater.dart` (used by the iOS patcher)

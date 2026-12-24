@@ -21,7 +21,11 @@ class PbxprojFieldMutator {
     if (existing != null) {
       final indent = indentOf(source, body.entrySpans[key]!.start);
       final text = _writer.render(value, indent: indent, inline: inline);
-      return source.replaceRange(existing.start, existing.end, text);
+      // A reference carries its own comment, so the old one is replaced too.
+      final end = value is PbxRef && existing is PbxString
+          ? PbxprojObjectMutator.afterComment(source, existing.end)
+          : existing.end;
+      return source.replaceRange(existing.start, end, text);
     }
     final close = body.end - 1;
     if (inline) {
