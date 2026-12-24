@@ -355,5 +355,20 @@ IDI_APP_ICON ICON "resources\\\\old_icon.ico"
         reason: 'Original config file should not be overwritten',
       );
     });
+
+    test('resolves relative sources against -p when CWD differs', () async {
+      createTestImage('${tempDir.path}/assets/icon.png');
+      File('${tempDir.path}/flutter_app_icons_generator.yml').writeAsStringSync(
+        'icon:\n  image: assets/icon.png\nplatforms:\n  - android\n',
+      );
+      final exitCode = await CliRunner().run(['-p', tempDir.path]);
+      expect(exitCode, 0);
+      expect(
+        File(
+          '${tempDir.path}/android/app/src/main/res/mipmap-mdpi/ic_launcher.png',
+        ).existsSync(),
+        isTrue,
+      );
+    });
   });
 }

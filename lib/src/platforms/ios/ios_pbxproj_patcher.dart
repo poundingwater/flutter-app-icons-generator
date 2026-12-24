@@ -22,19 +22,28 @@ class IosPbxprojPatcher {
   /// `Debug-<flavor>`, etc., and registers them in the configuration lists.
   /// Flavors that already have configurations only get their xcconfig
   /// references renamed to the `<Mode>-<flavor>.xcconfig` scheme.
-  void patch(String projectRoot, Set<String> flavors) {
+  ///
+  /// [bundleIds] maps flavor names to bundle identifiers. They are used to
+  /// re-prefix the bundle IDs of embedded targets such as app extensions.
+  void patch(
+    String projectRoot,
+    Set<String> flavors, {
+    Map<String, String> bundleIds = const {},
+  }) {
     final path = '$projectRoot/ios/Runner.xcodeproj/project.pbxproj';
     if (!File(path).existsSync()) return;
 
     final pbx = PbxprojFile.load(path);
     for (final flavor in flavors) {
+      final ids = IosFlavorIds(flavor);
+      final cloner = IosPbxprojConfigCloner(pbx);
       if (_hasFlavor(pbx, flavor)) {
         _referenceUpdater.update(pbx, flavor);
-        continue;
+      } else {
+        _addXcconfigFileRefs(pbx, flavor, ids);
+        cloner.clone(flavor, ids);
       }
-      final ids = IosFlavorIds(flavor);
-      _addXcconfigFileRefs(pbx, flavor, ids);
-      IosPbxprojConfigCloner(pbx).clone(flavor, ids);
+      cloner.cloneEmbedded(flavor, ids, bundleId: bundleIds[flavor]);
     }
     pbx.save();
   }

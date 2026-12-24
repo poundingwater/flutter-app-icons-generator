@@ -93,5 +93,26 @@ void main() {
         expect(logger.platformErrors.single, startsWith('android:'));
       },
     );
+
+    test('resolves relative sources against the project root', () async {
+      writeImage();
+      writeConfig(
+        'icon:\n  all_platforms: icon.png\nplatforms:\n  - android\n',
+      );
+      final logger = RecordingLogger();
+      expect(await pipeline().run(root.path, logger), 0);
+      expect(icons.calls, ['icon:-']);
+    });
+
+    test('missing source exits non-zero and touches nothing', () async {
+      writeConfig(
+        'icon:\n  all_platforms: missing.png\nplatforms:\n  - android\n',
+      );
+      final logger = RecordingLogger();
+      expect(await pipeline().run(root.path, logger), 1);
+      expect(logger.fatal.single, contains('missing.png'));
+      expect(icons.calls, isEmpty);
+      expect(updater.calls, isEmpty);
+    });
   });
 }

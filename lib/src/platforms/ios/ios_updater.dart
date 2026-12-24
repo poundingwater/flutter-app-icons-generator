@@ -44,7 +44,13 @@ class IosUpdater implements PlatformUpdater {
   ) async {
     IosXcconfigGenerator().generate(projectRoot, flavors);
     IosSchemeGenerator().generate(projectRoot, flavors.keys.toSet());
-    IosPbxprojPatcher().patch(projectRoot, flavors.keys.toSet());
+    IosPbxprojPatcher().patch(
+      projectRoot,
+      flavors.keys.toSet(),
+      bundleIds: {
+        for (final e in flavors.entries) e.key: e.value.bundleIdentifier,
+      },
+    );
     PodfileFlavorPatcher().patch(
       '$projectRoot/ios/Podfile',
       flavors.keys.toSet(),

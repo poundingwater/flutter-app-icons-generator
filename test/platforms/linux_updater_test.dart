@@ -63,6 +63,43 @@ void main() {
     expect(runner().readAsStringSync(), content);
   });
 
+  group('fallback anchors', () {
+    const show = '  gtk_widget_show(GTK_WIDGET(window));\n';
+    const decl =
+        '  GtkWindow* window = GTK_WINDOW(gtk_application_window_new(application));\n';
+
+    Future<String> run(String source) async {
+      runner().writeAsStringSync(source);
+      await updater.update(project.path);
+      return runner().readAsStringSync();
+    }
+
+    test('inserts before gtk_widget_show without set_default_size', () async {
+      final content = await run('void f() {\n$decl$show}\n');
+      expect(content, contains(iconCall));
+      expect(
+        content.indexOf(iconCall),
+        lessThan(content.indexOf('gtk_widget_show')),
+      );
+      expect(
+        content.indexOf(iconCall),
+        greaterThan(content.indexOf('GtkWindow*')),
+      );
+      expect(await run(content), content);
+    });
+
+    test('inserts after the window declaration without widget_show', () async {
+      final content = await run('void f() {\n$decl}\n');
+      expect(content, contains(iconCall));
+      expect(
+        content.indexOf(iconCall),
+        greaterThan(content.indexOf('GtkWindow*')),
+      );
+      expect('app_icon.png'.allMatches(content), hasLength(1));
+      expect(await run(content), content);
+    });
+  });
+
   test('skips a runner without an insertion point', () async {
     runner().writeAsStringSync('int main() { return 0; }\n');
 

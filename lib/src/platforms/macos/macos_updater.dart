@@ -73,7 +73,13 @@ class MacosUpdater implements PlatformUpdater {
 
     MacosXcconfigGenerator().generate(projectRoot, flavors);
     MacosSchemeGenerator().generate(projectRoot, flavors.keys.toSet());
-    MacosPbxprojPatcher().patch(projectRoot, flavors.keys.toSet());
+    MacosPbxprojPatcher().patch(
+      projectRoot,
+      flavors.keys.toSet(),
+      bundleIds: {
+        for (final e in flavors.entries) e.key: e.value.bundleIdentifier,
+      },
+    );
     PodfileFlavorPatcher().patch(
       '$projectRoot/macos/Podfile',
       flavors.keys.toSet(),

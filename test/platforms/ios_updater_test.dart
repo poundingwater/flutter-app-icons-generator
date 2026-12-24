@@ -175,19 +175,72 @@ void main() {
     });
   });
 
-  test(
-    'flavors on a pbxproj with an extension keep its configs unchanged',
-    () async {
+  group('flavors on a pbxproj with an extension', () {
+    const extFlavors = {
+      'dev': FlavorConfig(
+        icon: IconConfig(allPlatforms: 'a.png'),
+        bundleIdentifier: 'com.example.sampleApp.dev',
+      ),
+      'prod': FlavorConfig(
+        icon: IconConfig(allPlatforms: 'a.png'),
+        bundleIdentifier: 'com.example.sampleApp',
+      ),
+    };
+    const bundleId = 'PRODUCT_BUNDLE_IDENTIFIER';
+    setUp(() {
       project = FixtureLoader.createProject(iosPbxproj: 'with_extension');
-
-      await updater.configureFlavors(project.path, flavors);
-
-      expect(pbxproj().configNames('ShareExtension'), [
+    });
+    test('clones the extension configs and keeps the originals', () async {
+      await updater.configureFlavors(project.path, extFlavors);
+      expect(
+        pbxproj().configNames('ShareExtension'),
+        containsAll([
+          'Debug',
+          'Release',
+          'Profile',
+          'Debug-dev',
+          'Release-dev',
+          'Profile-dev',
+          'Debug-prod',
+        ]),
+      );
+      expect(pbxproj().configNames('Runner'), contains('Debug-dev'));
+    });
+    test('re-prefixes the extension bundle ID per flavor', () async {
+      await updater.configureFlavors(project.path, extFlavors);
+      expect(
+        pbxproj().setting('ShareExtension', 'Debug-dev', bundleId),
+        'com.example.sampleApp.dev.ShareExtension',
+      );
+      expect(
+        pbxproj().setting('ShareExtension', 'Release-prod', bundleId),
+        'com.example.sampleApp.ShareExtension',
+      );
+    });
+    test('does not touch the extension icon or xcconfig', () async {
+      await updater.configureFlavors(project.path, extFlavors);
+      expect(
+        pbxproj().setting('ShareExtension', 'Debug-dev', icon),
+        pbxproj().setting('ShareExtension', 'Debug', icon),
+      );
+      expect(
+        pbxproj().setting('ShareExtension', 'Debug-dev', icon),
+        isNot('AppIcon-dev'),
+      );
+    });
+    test('does not clone configs of RunnerTests', () async {
+      await updater.configureFlavors(project.path, extFlavors);
+      expect(pbxproj().configNames('RunnerTests'), [
         'Debug',
         'Release',
         'Profile',
       ]);
-      expect(pbxproj().configNames('Runner'), contains('Debug-dev'));
-    },
-  );
+    });
+    test('second call leaves every touched file unchanged', () async {
+      await updater.configureFlavors(project.path, extFlavors);
+      final once = FixtureLoader.snapshot(project);
+      await updater.configureFlavors(project.path, extFlavors);
+      expect(FixtureLoader.snapshot(project), once);
+    });
+  });
 }

@@ -1,6 +1,14 @@
 /// Build modes cloned for every flavor.
 const macosFlavorModes = ['Debug', 'Release', 'Profile'];
 
+/// Whether [productType] is a target embedded in the app, such as an app
+/// extension.
+bool isMacosEmbeddedProductType(String? productType) =>
+    productType != null &&
+    (productType.contains('app-extension') ||
+        productType.contains('extensionkit-extension') ||
+        productType.contains('xpc-service'));
+
 /// Deterministic pbxproj object IDs for one macOS flavor.
 ///
 /// The same flavor always gets the same IDs, so running the tool twice
@@ -17,6 +25,9 @@ class MacosFlavorIds {
 
   /// ID of the cloned Runner target configuration for [mode].
   String target(String mode) => _hash('target', mode);
+
+  /// ID of the cloned configuration of the embedded target [targetId].
+  String embedded(String targetId, String mode) => _hash('ext_$targetId', mode);
 
   /// ID of the xcconfig `PBXFileReference` for [mode].
   String xcconfigRef(String mode) => _hash('fileref', mode);

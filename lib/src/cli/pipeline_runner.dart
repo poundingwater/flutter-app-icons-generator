@@ -8,6 +8,7 @@ import 'package:flutter_app_icons_generator/src/cli/logger.dart';
 import 'package:flutter_app_icons_generator/src/cli/pipeline_step.dart';
 import 'package:flutter_app_icons_generator/src/cli/platform_processor.dart';
 import 'package:flutter_app_icons_generator/src/cli/splash_notice_step.dart';
+import 'package:flutter_app_icons_generator/src/cli/validate_sources_step.dart';
 import 'package:flutter_app_icons_generator/src/config/config_parser.dart';
 import 'package:flutter_app_icons_generator/src/core/asset_cleaner.dart';
 import 'package:flutter_app_icons_generator/src/core/icon_generator.dart';
@@ -36,6 +37,7 @@ class PipelineRunner {
   }) : _steps = [
          LoadConfigStep(configParser),
          GitStatusStep(skip: skipGitCheck),
+         ValidateSourcesStep(),
          ConfirmOverwriteStep(readLine),
          StartTimerStep(),
          GenerateAssetsStep(

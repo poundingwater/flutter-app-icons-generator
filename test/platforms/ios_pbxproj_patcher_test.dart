@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter_app_icons_generator/src/platforms/ios/ios_flavor_ids.dart';
 import 'package:flutter_app_icons_generator/src/platforms/ios/ios_pbxproj_patcher.dart';
 import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_build_settings.dart';
 import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_file.dart';
@@ -46,6 +47,8 @@ void main() {
         final pbx = PbxprojFile.load(pbxprojFile().path);
         for (final t in pbx.section('PBXNativeTarget')) {
           if (pbx.getField(t, 'name') == 'Runner') continue;
+          // Embedded targets get their own flavor configs (see updater tests).
+          if (isEmbeddedProductType(pbx.getField(t, 'productType'))) continue;
           final name = pbx.getField(t, 'name')!;
           expect(pbxproj().configNames(name), before.configNames(name));
         }

@@ -20,21 +20,49 @@ class MacosPbxprojPatcher {
   /// `Debug-<flavor>`, etc., and registers them in the configuration lists.
   /// Flavors that already have configurations only get their xcconfig
   /// references renamed to the `<Mode>-<flavor>.xcconfig` scheme.
-  void patch(String projectRoot, Set<String> flavors) {
+  ///
+  /// [bundleIds] maps flavor names to bundle identifiers. They are used to
+  /// re-prefix the bundle IDs of embedded targets such as app extensions.
+  void patch(
+    String projectRoot,
+    Set<String> flavors, {
+    Map<String, String> bundleIds = const {},
+  }) {
     final path = '$projectRoot/macos/Runner.xcodeproj/project.pbxproj';
     if (!File(path).existsSync()) return;
 
     final pbx = PbxprojFile.load(path);
+    final runnerBundleId = _appInfoBundleId(projectRoot);
     for (final flavor in flavors) {
+      final ids = MacosFlavorIds(flavor);
+      final cloner = MacosPbxprojConfigCloner(pbx);
       if (_hasFlavor(pbx, flavor)) {
         _updateExistingXcconfigReferences(pbx, flavor);
-        continue;
+      } else {
+        _addXcconfigFileRefs(pbx, flavor, ids);
+        cloner.clone(flavor, ids);
       }
-      final ids = MacosFlavorIds(flavor);
-      _addXcconfigFileRefs(pbx, flavor, ids);
-      MacosPbxprojConfigCloner(pbx).clone(flavor, ids);
+      cloner.cloneEmbedded(
+        flavor,
+        ids,
+        bundleId: bundleIds[flavor],
+        runnerBundleId: runnerBundleId,
+      );
     }
     pbx.save();
+  }
+
+  /// The base bundle ID from `Runner/Configs/AppInfo.xcconfig`, if present.
+  String? _appInfoBundleId(String projectRoot) {
+    final file = File('$projectRoot/macos/Runner/Configs/AppInfo.xcconfig');
+    if (!file.existsSync()) return null;
+    for (final line in file.readAsLinesSync()) {
+      final parts = line.split('=');
+      if (parts.length == 2 && parts[0].trim() == 'PRODUCT_BUNDLE_IDENTIFIER') {
+        return parts[1].trim();
+      }
+    }
+    return null;
   }
 
   bool _hasFlavor(PbxprojFile pbx, String flavor) => pbx

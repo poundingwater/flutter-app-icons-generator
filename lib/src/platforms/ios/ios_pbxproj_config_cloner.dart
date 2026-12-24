@@ -32,12 +32,78 @@ class IosPbxprojConfigCloner {
     }
   }
 
+  /// Clones the configurations of every embedded target (app extensions,
+  /// watch apps, app clips) for [flavor] with the target's own settings.
+  ///
+  /// When [bundleId] is set and a target's bundle ID is prefixed by the
+  /// Runner's base ID, that prefix is replaced by [bundleId], because Xcode
+  /// requires an embedded binary's ID to start with its parent app's ID.
+  /// Targets that already have the flavor's configurations are skipped.
+  void cloneEmbedded(String flavor, IosFlavorIds ids, {String? bundleId}) {
+    final base = _runnerBundleId();
+    final targetIds = [
+      for (final t in pbx.section('PBXNativeTarget'))
+        if (isEmbeddedProductType(pbx.getField(t, 'productType'))) t.id,
+    ];
+    for (final targetId in targetIds) {
+      final target = pbx.objectById(targetId)!;
+      final list = _configList(target);
+      if (list == null || _hasConfig(list, 'Debug-$flavor')) continue;
+      _cloneList(
+        target,
+        flavor,
+        ids,
+        (mode) => ids.embedded(targetId, mode),
+        useFlavorXcconfig: false,
+        settings: (s) => _rewriteBundleId(s, base, bundleId),
+      );
+    }
+  }
+
+  Map<String, Object> _rewriteBundleId(
+    Map<String, Object> settings,
+    String? base,
+    String? bundleId,
+  ) {
+    final current = settings['PRODUCT_BUNDLE_IDENTIFIER'];
+    if (base == null ||
+        bundleId == null ||
+        current is! String ||
+        !current.startsWith('$base.')) {
+      return settings;
+    }
+    return {
+      ...settings,
+      'PRODUCT_BUNDLE_IDENTIFIER': bundleId + current.substring(base.length),
+    };
+  }
+
+  /// The Runner target's own bundle ID, read from its Release configuration.
+  String? _runnerBundleId() {
+    final target = pbx.findNativeTarget();
+    final list = target == null ? null : _configList(target);
+    if (list == null) return null;
+    for (final config in _configs(list)) {
+      if (pbx.getField(config, 'name') != 'Release') continue;
+      final settings = config.fields['buildSettings'];
+      return settings is PbxDict
+          ? settings.string('PRODUCT_BUNDLE_IDENTIFIER')
+          : null;
+    }
+    return null;
+  }
+
+  bool _hasConfig(PbxObject list, String name) =>
+      _configs(list).any((c) => pbx.getField(c, 'name') == name);
+
   void _cloneList(
     PbxObject owner,
     String flavor,
     IosFlavorIds ids,
-    String Function(String mode) newId,
-  ) {
+    String Function(String mode) newId, {
+    bool useFlavorXcconfig = true,
+    Map<String, Object> Function(Map<String, Object> settings)? settings,
+  }) {
     final list = _configList(owner);
     if (list == null) return;
     final listId = list.id;
@@ -56,7 +122,10 @@ class IosPbxprojConfigCloner {
         fields: _clonedFields(
           source,
           name,
-          PbxRef(ids.xcconfigRef(mode), '$name.xcconfig'),
+          useFlavorXcconfig
+              ? PbxRef(ids.xcconfigRef(mode), '$name.xcconfig')
+              : null,
+          settings ?? _withoutXcconfigControlled,
         ),
       );
     }
@@ -76,20 +145,17 @@ class IosPbxprojConfigCloner {
   Map<String, Object> _clonedFields(
     PbxObject source,
     String name,
-    PbxRef baseConfig,
+    PbxRef? baseConfig,
+    Map<String, Object> Function(Map<String, Object>) settings,
   ) {
-    final fields = <String, Object>{'baseConfigurationReference': baseConfig};
+    final fields = <String, Object>{'baseConfigurationReference': ?baseConfig};
     for (final entry in source.fields.entries) {
       final key = entry.key;
-      if (const {'isa', 'baseConfigurationReference', 'name'}.contains(key)) {
-        continue;
-      }
+      if (const {'isa', 'name'}.contains(key)) continue;
+      if (key == 'baseConfigurationReference' && baseConfig != null) continue;
       final value = _plain(entry.value);
       if (key == 'buildSettings' && value is Map<String, Object>) {
-        fields[key] = {
-          for (final s in value.entries)
-            if (!_xcconfigControlled.contains(s.key)) s.key: s.value,
-        };
+        fields[key] = settings(value);
       } else {
         fields[key] = value;
       }
@@ -97,6 +163,11 @@ class IosPbxprojConfigCloner {
     fields['name'] = name;
     return fields;
   }
+
+  Map<String, Object> _withoutXcconfigControlled(Map<String, Object> value) => {
+    for (final s in value.entries)
+      if (!_xcconfigControlled.contains(s.key)) s.key: s.value,
+  };
 
   PbxObject? _configList(PbxObject owner) {
     final id = pbx.getField(owner, 'buildConfigurationList');

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter_app_icons_generator/src/platforms/macos/macos_flavor_ids.dart';
 import 'package:flutter_app_icons_generator/src/platforms/macos/macos_pbxproj_patcher.dart';
 import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_build_settings.dart';
 import 'package:flutter_app_icons_generator/src/shared/xcode/pbxproj_file.dart';
@@ -47,6 +48,10 @@ void main() {
         final pbx = PbxprojFile.load(pbxprojFile().path);
         for (final t in pbx.section('PBXNativeTarget')) {
           if (pbx.getField(t, 'name') == 'Runner') continue;
+          // Embedded targets get their own flavor configs (see updater tests).
+          if (isMacosEmbeddedProductType(pbx.getField(t, 'productType'))) {
+            continue;
+          }
           final name = pbx.getField(t, 'name')!;
           expect(pbxproj().configNames(name), before.configNames(name));
         }
@@ -106,5 +111,51 @@ void main() {
     );
     expect(after, contains('path = "Flutter/Debug-dev.xcconfig"'));
     expect(after, contains(' /* Debug-dev.xcconfig */;'));
+  });
+
+  group('patch on with_extension with bundle IDs', () {
+    const bundleId = 'PRODUCT_BUNDLE_IDENTIFIER';
+    setUp(() {
+      project = FixtureLoader.createProject(macosPbxproj: 'with_extension');
+      File('${project.path}/macos/Runner/Configs/AppInfo.xcconfig')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(
+          'PRODUCT_BUNDLE_IDENTIFIER = com.example.sampleApp\n',
+        );
+    });
+    void patch() => MacosPbxprojPatcher().patch(
+      project.path,
+      flavors,
+      bundleIds: {
+        'dev': 'com.example.sampleApp.dev',
+        'prod': 'com.example.sampleApp',
+      },
+    );
+    test('clones extension configs with the flavor bundle ID', () {
+      patch();
+      expect(
+        pbxproj().configNames('ShareExtension'),
+        containsAll(['Debug', 'Debug-dev', 'Release-prod', 'Profile-dev']),
+      );
+      expect(
+        pbxproj().setting('ShareExtension', 'Debug-dev', bundleId),
+        'com.example.sampleApp.dev.ShareExtension',
+      );
+      expect(
+        pbxproj().setting('ShareExtension', 'Debug-prod', bundleId),
+        'com.example.sampleApp.ShareExtension',
+      );
+    });
+    test('leaves RunnerTests configs alone and is idempotent', () {
+      patch();
+      expect(pbxproj().configNames('RunnerTests'), [
+        'Debug',
+        'Release',
+        'Profile',
+      ]);
+      final first = pbxprojFile().readAsStringSync();
+      patch();
+      expect(pbxprojFile().readAsStringSync(), first);
+    });
   });
 }
