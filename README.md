@@ -219,6 +219,8 @@ flavors:
 | `<platform>.background`         | No       | Platform-specific background override                            |
 | `<platform>.foreground_padding` | No       | Platform-specific padding override                               |
 
+When `flavors` are used, a flavor that doesn't set `foreground_padding` inherits the top-level `icon.foreground_padding` and `icon.<platform>.foreground_padding`. Sources and backgrounds are not inherited.
+
 \*Either `all_platforms` **or** `foreground` is required.
 
 ### `splash`

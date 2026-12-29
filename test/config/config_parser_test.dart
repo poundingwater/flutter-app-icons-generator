@@ -251,4 +251,34 @@ platforms:
       });
     });
   });
+  group('flavor foreground_padding inheritance', () {
+    String cfg(String flavorIcon) =>
+        '''
+icon:
+  foreground: a.png
+  foreground_padding: 0.38
+  ios:
+    foreground_padding: 0.14
+flavors:
+  dev:
+    bundle_identifier: com.example.dev
+    icon:
+      foreground: dev.png
+$flavorIcon
+''';
+
+    test('inherits top-level and platform padding', () async {
+      writeConfig(cfg(''));
+      final icon = (await parser.parse(tempDir.path)).flavors['dev']!.icon;
+      expect(icon.foregroundPadding, 0.38);
+      expect(icon.platformOverrides[Platform.ios]?.foregroundPadding, 0.14);
+    });
+
+    test('flavor own padding wins and blocks base platform padding', () async {
+      writeConfig(cfg('      foreground_padding: 0.2'));
+      final icon = (await parser.parse(tempDir.path)).flavors['dev']!.icon;
+      expect(icon.foregroundPadding, 0.2);
+      expect(icon.platformOverrides, isEmpty);
+    });
+  });
 }

@@ -4,6 +4,7 @@ import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 import 'package:flutter_app_icons_generator/src/config/config_parser.dart';
 import 'package:flutter_app_icons_generator/src/config/yaml_icon_section_parser.dart';
 import 'package:flutter_app_icons_generator/src/config/yaml_section_parsers.dart';
+import 'package:flutter_app_icons_generator/src/flavors/flavor_model.dart';
 import 'package:flutter_app_icons_generator/src/flavors/flavor_parser.dart';
 import 'package:flutter_app_icons_generator/src/shared/exceptions.dart';
 import 'package:yaml/yaml.dart';
@@ -62,11 +63,23 @@ class YamlConfigParser implements ConfigParser {
     final splashConfig = YamlSectionParsers.parseSplash(yaml);
     final platforms = YamlSectionParsers.parsePlatforms(yaml);
 
-    final flavors = FlavorParser.parseFlavors(
+    var flavors = FlavorParser.parseFlavors(
       yaml,
       parseIcon: YamlIconSectionParser.parseIcon,
       parseSplash: YamlSectionParsers.parseSplash,
     );
+    // Flavors inherit foreground_padding from the top-level icon.
+    final baseIcon = iconConfig;
+    if (baseIcon != null) {
+      flavors = {
+        for (final e in flavors.entries)
+          e.key: FlavorConfig(
+            icon: e.value.icon.withPaddingDefaultsFrom(baseIcon),
+            bundleIdentifier: e.value.bundleIdentifier,
+            splash: e.value.splash,
+          ),
+      };
+    }
 
     if (iconConfig == null && flavors.isEmpty) {
       throw ConfigValidationException(['icon']);

@@ -83,8 +83,12 @@ class FlavorPrinter {
 # When `flavors` are configured, the generator will create flavor-specific
 # assets for Android and iOS (e.g., android/app/src/dev/res,
 # AppIcon-dev.appiconset) and configure platform build files automatically.
-# Platforms that do not support flavors (macOS, web, linux, windows) will
-# use the top-level `icon` configuration.
+# Platforms that do not support flavors (web, linux, windows) will use the
+# top-level `icon` configuration.
+#
+# A flavor that does not set `foreground_padding` inherits the top-level
+# `icon.foreground_padding` and `icon.<platform>.foreground_padding`.
+# Foreground and background are never inherited.
 #
 # Note: A top-level `icon` is required when non-flavor platforms
 # (macOS, web, linux, windows) are included in the platforms list.
@@ -96,6 +100,9 @@ class FlavorPrinter {
 #     icon:
 #       foreground: assets/dev_icon.png
 #       background: "#4CAF50"
+#       foreground_padding: 0.2  # optional, overrides the top-level value
+#       ios:
+#         foreground_padding: 0.1  # optional, per-platform override
 #   staging:
 #     bundle_identifier: com.example.app.staging
 #     icon:

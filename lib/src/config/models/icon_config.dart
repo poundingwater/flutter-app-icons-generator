@@ -76,6 +76,42 @@ class IconConfig {
     );
   }
 
+  /// Returns a copy that inherits `foreground_padding` values from [base].
+  ///
+  /// Used so a top-level `icon.foreground_padding` (and per-platform padding)
+  /// also applies to flavors that do not set their own. Precedence per
+  /// platform: this platform padding, this top-level padding, [base] platform
+  /// padding, [base] top-level padding. Only padding is inherited. Sources and
+  /// backgrounds stay per flavor.
+  IconConfig withPaddingDefaultsFrom(IconConfig base) {
+    final overrides = Map<Platform, PlatformIconConfig>.of(platformOverrides);
+    // Base platform padding only applies when this config has no top-level
+    // padding, otherwise it would beat the flavor's own top-level value.
+    if (foregroundPadding == null) {
+      for (final entry in base.platformOverrides.entries) {
+        final padding = entry.value.foregroundPadding;
+        if (padding == null) continue;
+        final own = overrides[entry.key];
+        if (own == null) {
+          overrides[entry.key] = PlatformIconConfig(foregroundPadding: padding);
+        } else if (own.foregroundPadding == null) {
+          overrides[entry.key] = PlatformIconConfig(
+            foregroundPath: own.foregroundPath,
+            background: own.background,
+            foregroundPadding: padding,
+          );
+        }
+      }
+    }
+    return IconConfig(
+      allPlatforms: allPlatforms,
+      foregroundPath: foregroundPath,
+      background: background,
+      foregroundPadding: foregroundPadding ?? base.foregroundPadding,
+      platformOverrides: overrides,
+    );
+  }
+
   /// Legacy compatibility: returns imagePath equivalent.
   /// Used by generators that expect the old IconConfig interface.
   String? get imagePath => allPlatforms;
