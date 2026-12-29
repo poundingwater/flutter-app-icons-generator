@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A warning when flavors are configured and an unflavored `AppIcon.appiconset` exists on iOS or macOS. That set is not regenerated, and builds without `--flavor` still use it.
+
 ### Fixed
 - Flavors now inherit `foreground_padding` (top-level and per platform) from `icon` when they don't set their own. Previously it was ignored for Android, iOS and macOS when flavors were configured. The `--init` template documents this.
 
