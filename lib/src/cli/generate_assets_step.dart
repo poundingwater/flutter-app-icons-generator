@@ -14,6 +14,7 @@ class GenerateAssetsStep implements PipelineStep {
     final config = context.config;
     final logger = context.logger;
 
+    logger.heading('Generating');
     for (final platform in config.platforms) {
       final supportsFlavors =
           platform == Platform.android ||
@@ -50,5 +51,7 @@ class GenerateAssetsStep implements PipelineStep {
         );
       }
     }
+    // Separate the platform list from the notices that follow.
+    logger.info('');
   }
 }

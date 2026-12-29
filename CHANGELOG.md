@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - A warning when flavors are configured and an unflavored `AppIcon.appiconset` exists on iOS or macOS. That set is not regenerated, and builds without `--flavor` still use it.
 
+### Changed
+- Redesigned CLI output: section headings, one `✓` line per platform, grouped warnings with indented details, aligned git status, and color when the terminal supports it (honors `NO_COLOR`). `Logger` gains `heading`, `success`, `warning`, `notice` and `listItem`; classes that `implements Logger` must add them.
+
 ### Fixed
 - Flavors now inherit `foreground_padding` (top-level and per platform) from `icon` when they don't set their own. Previously it was ignored for Android, iOS and macOS when flavors were configured. The `--init` template documents this.
 

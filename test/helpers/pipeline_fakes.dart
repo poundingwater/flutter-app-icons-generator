@@ -87,4 +87,23 @@ class RecordingLogger implements Logger {
 
   @override
   void verbose(String message) {}
+
+  @override
+  void heading(String title) {}
+
+  @override
+  void success(String message) => infos.add('✓ $message');
+
+  @override
+  void warning(String message, {List<String> details = const []}) =>
+      infos.add('⚠ $message${details.map((d) => '\n$d').join()}');
+
+  @override
+  void notice(String message) => infos.add('ℹ $message');
+
+  @override
+  void prompt(String message) {}
+
+  @override
+  void listItem(String text) => infos.add('• $text');
 }

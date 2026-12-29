@@ -26,11 +26,13 @@ class UnflavoredIconNoticeStep implements PipelineStep {
         '${context.projectRoot}/${entry.value}/AppIcon.appiconset',
       );
       if (!dir.existsSync()) continue;
-      context.logger.info(
-        '⚠ ${entry.value}/AppIcon.appiconset is not generated when flavors '
-        'are configured. Builds without --flavor (and the unflavored '
-        '${entry.key.name} Debug/Profile/Release configurations) still use '
-        'it. Build with --flavor <name> to get the flavor icon.',
+      context.logger.warning(
+        '${entry.value}/AppIcon.appiconset is not flavor-specific',
+        details: [
+          'Builds without --flavor, and the unflavored ${entry.key.name} '
+              'Debug/Profile/Release configurations, still use it.',
+          'Build with --flavor <name> to get the flavor icon.',
+        ],
       );
     }
   }

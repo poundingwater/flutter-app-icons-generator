@@ -18,6 +18,7 @@ class FlavorFilesStep implements PipelineStep {
     final projectRoot = context.projectRoot;
     final logger = context.logger;
     if (config.flavors.isEmpty) return;
+    logger.heading('Flavor files');
 
     final packageName = _resolvePackageName(projectRoot);
     final dartResult = _flavorDartGenerator.generate(
@@ -27,7 +28,7 @@ class FlavorFilesStep implements PipelineStep {
     );
     if (dartResult.hasCreatedFiles) {
       for (final file in dartResult.createdFiles) {
-        logger.info('✓ Created $file');
+        logger.success('Created $file');
       }
     }
     if (dartResult.skippedFiles.isNotEmpty) {
@@ -37,9 +38,12 @@ class FlavorFilesStep implements PipelineStep {
     }
 
     if (dartResult.missingEnumValues.isNotEmpty) {
-      logger.info(
-        '⚠ lib/flavors.dart was edited, so it was not updated. Add these '
-        'values to enum Flavor: ${dartResult.missingEnumValues.join(', ')}',
+      logger.warning(
+        'lib/flavors.dart was edited, so it was not updated',
+        details: [
+          'Add these values to enum Flavor: '
+              '${dartResult.missingEnumValues.join(', ')}',
+        ],
       );
     }
     final wrote = _launchJsonGenerator.generate(
@@ -47,7 +51,9 @@ class FlavorFilesStep implements PipelineStep {
       config.flavors.keys.toSet(),
     );
     if (wrote) {
-      logger.info('✓ Generated .vscode/launch.json with flavor configurations');
+      logger.success(
+        'Generated .vscode/launch.json with flavor configurations',
+      );
     } else {
       logger.verbose(
         '  Skipped launch.json — file exists with user modifications',

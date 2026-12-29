@@ -68,7 +68,7 @@ class PlatformProcessor {
         : platform.name;
 
     try {
-      logger.info('Running for $platformLogName...');
+      logger.verbose('Running for $platformLogName...');
 
       await _assetCleaner.clean(platform, projectRoot, flavorName: flavorName);
       logger.verbose('  Cleaned old assets for $platformLogName');
@@ -101,7 +101,7 @@ class PlatformProcessor {
         }
       }
 
-      logger.info('✓ Completed $platformLogName');
+      logger.success(platformLogName);
       return true;
     } on Exception catch (e) {
       final platformError = PlatformGenerationException(

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter_app_icons_generator/src/cli/asset_detector.dart';
 import 'package:flutter_app_icons_generator/src/cli/pipeline_step.dart';
 
@@ -21,18 +19,17 @@ class ConfirmOverwriteStep implements PipelineStep {
     );
     if (existingAssets.isEmpty) return;
 
-    logger.info('⚠️  Existing generated assets detected:');
+    logger.warning('Existing generated assets detected');
     for (final asset in existingAssets) {
-      logger.info('   • $asset');
+      logger.listItem(asset);
     }
     logger.info('');
-    stdout.write('These will be removed and regenerated. Continue? [y/N] ');
+    logger.prompt('These will be removed and regenerated. Continue? [y/N] ');
     final response = _readLine()?.trim().toLowerCase() ?? '';
     if (response != 'y' && response != 'yes') {
       logger.info('Aborted.');
       context.exitCode = 0;
       return;
     }
-    logger.info('');
   }
 }

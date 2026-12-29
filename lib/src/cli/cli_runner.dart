@@ -154,7 +154,7 @@ class CliRunner {
 
     final defaultContent = _configPrinter.printDefault();
     configFile.writeAsStringSync(defaultContent);
-    logger.info('✓ Created $configPath');
+    logger.success('Created $configPath');
     return 0;
   }
 }

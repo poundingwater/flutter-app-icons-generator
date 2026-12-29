@@ -7,16 +7,16 @@ class SplashNoticeStep implements PipelineStep {
     final config = context.config;
     if (config.splash == null &&
         config.flavors.values.every((f) => f.splash == null)) {
-      context.logger.info(
-        'ℹ Splash screen not configured — skipping splash generation.',
+      context.logger.notice(
+        'Splash screen not configured, skipping splash generation.',
       );
       return;
     }
     // Only web wires the image into a launch screen; other platforms get
     // image files only. Keep in sync with the README "Splash Screen" section.
-    context.logger.info(
-      'ℹ Splash generation is experimental: only web shows the splash '
-      'automatically. Other platforms get image files that you wire into '
+    context.logger.notice(
+      'Splash generation is experimental: only web shows the splash '
+      'automatically.\nOther platforms get image files that you wire into '
       'the launch screen yourself.',
     );
   }

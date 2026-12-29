@@ -39,16 +39,29 @@ class GitStatusStep implements PipelineStep {
     final status = _runner(context.projectRoot, existing);
     // A null result means "unknown", which is not worth a warning.
     if (status == null || status.trim().isEmpty) return;
-    context.logger.info(
-      '⚠  Uncommitted changes in native directories. '
-      'Commit or stash them so changes can be reverted '
-      '(use --skip-git-check to silence this warning):',
+    // Parse lines individually: trimming the whole output would shift the
+    // first line's status column out of alignment.
+    final changes = status
+        .split('\n')
+        .where((l) => l.trim().isNotEmpty)
+        .map(_formatChange)
+        .toList();
+    context.logger.warning(
+      'Uncommitted changes in native directories',
+      details: [
+        'Commit or stash them so the changes can be reverted.',
+        'Silence this check with --skip-git-check.',
+        '',
+        ...changes,
+      ],
     );
-    for (final line in status.trim().split('\n')) {
-      context.logger.info('   $line');
-    }
     context.logger.info('');
   }
+
+  /// Formats a porcelain line (`XY path`) as a compact `X  path`.
+  static String _formatChange(String line) => line.length > 3
+      ? '${line.substring(0, 2).trim().padRight(2)} ${line.substring(3)}'
+      : line.trim();
 
   static String? _runGit(String directory, List<String> paths) {
     try {
