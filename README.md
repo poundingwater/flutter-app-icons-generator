@@ -150,6 +150,11 @@ flavors:
     icon:
       foreground: assets/dev-foreground.png
       background: "#4CAF50"
+      foreground_padding: 0.2 # optional, applies to all platforms of this flavor
+      android:
+        foreground_padding: 0.1 # optional, Android only
+      ios:
+        background: "#388E3C" # optional, iOS only
   prod:
     bundle_identifier: com.example.myapp
     icon:
