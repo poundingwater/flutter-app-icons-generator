@@ -8,7 +8,7 @@
 /// 1. Add to `pubspec.yaml`:
 /// ```yaml
 /// dev_dependencies:
-///   flutter_app_icons_generator: ^1.0.0
+///   flutter_app_icons_generator: ^1.0.1
 /// ```
 ///
 /// 2. Generate a default config:

@@ -2,23 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.1/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-30
+
 ### Added
+
 - A warning when flavors are configured and an unflavored `AppIcon.appiconset` exists on iOS or macOS. That set is not regenerated, and builds without `--flavor` still use it.
 
 ### Changed
+
+- README and `example/` rewritten and regrouped: source image requirements per mode, flavor `foreground_padding` and per-platform overrides, and corrected path resolution (relative to `--project-root`).
 - Redesigned CLI output: section headings, one `✓` line per platform, grouped warnings with indented details, aligned git status, and color when the terminal supports it (honors `NO_COLOR`). `Logger` gains `heading`, `success`, `warning`, `notice` and `listItem`; classes that `implements Logger` must add them.
 
 ### Fixed
+
 - Flavors now inherit `foreground_padding` (top-level and per platform) from `icon` when they don't set their own. Previously it was ignored for Android, iOS and macOS when flavors were configured. The `--init` template documents this.
 
 ## [1.0.0] - 2026-12-25
 
 ### Added
+
 - **Input safety checks** — source image paths that resolve outside the project root (`../`, absolute paths, symlinks) are rejected before anything is written. `--allow-external-paths` opts out.
 - **Strict flavor names** — flavor names must match `[a-z][a-zA-Z0-9]*` and not be a Dart keyword.
 - **Image limits** — source images above 50 MiB or 8192 px are rejected. Empty and corrupt images give a clear error instead of a decoder failure.
@@ -36,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Splash screen is documented as experimental.** Only web shows the splash automatically; other platforms get image files only.
 
 ### Fixed
+
 - **iOS and macOS app extensions build with flavors** — app extensions, watch apps and app clips now get `Debug/Release/Profile-<flavor>` configurations cloned from their own settings, and their bundle ID is re-prefixed with the flavor's `bundle_identifier` (e.g. `com.example.app.dev.ShareExt`). Previously `flutter build ios --flavor` failed with "Couldn't load Info dictionary" and a bundle ID prefix error.
 - **New flavors are added to `lib/flavors.dart`** — while the file still matches generated output, re-running adds new flavors to `enum Flavor`. An edited file is left alone and the missing values are listed. Previously the new `lib/main_<flavor>.dart` referenced an undefined `Flavor` value.
 - **Linux icon insertion fallback** — when `my_application.cc` has no `gtk_window_set_default_size` call, the icon call is inserted before `gtk_widget_show(GTK_WIDGET(window));`, or after the `GtkWindow* window = ...;` declaration. Previously the icon was skipped with "could not locate icon insertion point".

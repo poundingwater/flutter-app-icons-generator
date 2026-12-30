@@ -12,7 +12,7 @@ Add to your `pubspec.yaml`:
 
 ```yaml
 dev_dependencies:
-  flutter_app_icons_generator: ^1.0.0
+  flutter_app_icons_generator: ^1.0.1
 ```
 
 ```bash
@@ -49,10 +49,10 @@ You need **two images** — that's it:
 
 Other combinations:
 
-| You have                                        | Files                                                   | Config                                      |
-| ----------------------------------------------- | ------------------------------------------------------- | ------------------------------------------- |
-| One finished icon (logo already on background)  | `all-platforms.png`                                     | `all_platforms: assets/all-platforms.png`   |
-| Flavors (`dev` and `prod`)                      | `dev-foreground.png` and `prod-foreground.png`, plus a background color or image for each | `flavors.<name>.icon.foreground` / `background` |
+| You have                                       | Files                                                                                     | Config                                          |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| One finished icon (logo already on background) | `all-platforms.png`                                                                       | `all_platforms: assets/all-platforms.png`       |
+| Flavors (`dev` and `prod`)                     | `dev-foreground.png` and `prod-foreground.png`, plus a background color or image for each | `flavors.<name>.icon.foreground` / `background` |
 
 The sample foregrounds are white on transparent, so they look blank on a white page. Open them on a dark background to see them.
 
@@ -185,14 +185,14 @@ flutter build ios --flavor prod
 
 ### Platform Behavior
 
-| Platform    | What happens with your assets                                     |
-| ----------- | ----------------------------------------------------------------- |
-| **Android** | Foreground + background as adaptive icon layers (72dp safe zone)  |
-| **iOS**     | Composited with safe-zone padding, alpha removed. 1024×1024       |
+| Platform    | What happens with your assets                                              |
+| ----------- | -------------------------------------------------------------------------- |
+| **Android** | Foreground + background as adaptive icon layers (72dp safe zone)           |
+| **iOS**     | Composited with safe-zone padding, alpha removed. 1024×1024                |
 | **macOS**   | Composited with safe-zone padding, alpha removed. 16–1024 px asset catalog |
-| **Windows** | Foreground only, transparency preserved. ICO 16–256px             |
-| **Web**     | Foreground for favicon (ICO). Composited for PWA icons            |
-| **Linux**   | Composited with safe-zone padding. 512×512 PNG                    |
+| **Windows** | Foreground only, transparency preserved. ICO 16–256px                      |
+| **Web**     | Foreground for favicon (ICO). Composited for PWA icons                     |
+| **Linux**   | Composited with safe-zone padding. 512×512 PNG                             |
 
 ---
 
