@@ -3,6 +3,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Generate different icons per flavor for Android, iOS, and macOS.
 # Non-flavor platforms (web, linux, windows) use the top-level icon.
+# Run with: flutter run --flavor dev
 
 icon:
   foreground: assets/foreground.png

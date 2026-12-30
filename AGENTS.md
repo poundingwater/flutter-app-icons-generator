@@ -150,6 +150,11 @@ This project follows a **layered module architecture** with platform-specific ge
 - **Fixtures:** Native-file tests use fixtures from `test/fixtures/`. Fixture files are exempt from the 200-line limit.
 - **Test file length:** the 200-line limit does not apply to test files.
 - **Changelog:** Add a `CHANGELOG.md` entry for every user-visible change.
+- **Docs and examples stay in sync:** Any change to config fields, CLI flags, platform behavior, generated or modified files, defaults, or error messages must update, in the same change:
+  - `README.md` (relevant sections, config reference, platform tables, troubleshooting).
+  - `example/*.yml`, `example/example.md`, `example/example.dart` (add or adjust a config that shows the feature; keep the install version current).
+  - The `--init` template and CLI help text, if the config or flags changed.
+  - `test/integration/example_configs_test.dart` runs every `example/*.yml` through the tool, so a new example file is covered automatically.
 
 ### E. Native File Modification Policy
 
