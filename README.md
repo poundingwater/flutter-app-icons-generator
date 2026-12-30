@@ -1,389 +1,331 @@
 # flutter_app_icons_generator
 
-A Dart CLI tool that generates platform-specific app icons and native splash screens for Flutter projects with full app flavor support. One config file, all platforms and flavors handled automatically.
+Generate app icons for every Flutter platform from one config file, with app flavors (`dev`, `staging`, `prod`) wired into Android, iOS and macOS for you. No manual Xcode or Gradle edits.
 
-> **⚠️ Pre-release notice**
->
-> This package is in active development (`0.1.0-dev`). The following are work-in-progress:
->
-> - **Splash screen generation** — the config is parsed but splash assets are not fully production-tested across all platforms yet.
-> - **Web platform flavor support** — web does not support per-flavor icons. The top-level `icon` is always used.
-> - **Linux/Windows flavor support** — same as web, flavors are not applicable to these platforms.
->
-> Icon generation for all 6 platforms (with and without flavors on Android, iOS, macOS) is fully functional and tested.
+- **Icons:** Android, iOS, macOS, Web, Linux, Windows.
+- **Flavors:** Android, iOS, macOS.
+- **Splash screens:** experimental. See [Splash screen](#splash-screen-experimental).
 
-## Features
+Requires Dart SDK 3.11 or newer.
 
-- Generates correctly sized, optimized icons for **iOS**, **Android**, **macOS**, **Linux**, **Windows**, and **Web**
-- 🚧 Generates native splash screens for all platforms _(work-in-progress)_
-- **App Flavors** — generate per-flavor icons for Android, iOS, and macOS with automatic build system configuration
-- Single `foreground` + `background` approach works across all platforms
-- Platform-aware compositing — the package decides how to use your assets per platform
-- Automatic safe-zone padding — foreground is inset to avoid clipping by platform masks
-- Supports platform-specific overrides when you need fine-grained control
-- Automatically removes alpha channels where required (iOS, macOS)
-- Preserves transparency where expected (Windows, Web favicon)
-- Detects existing generated assets and prompts before overwriting
-- Validates source images before cleaning existing assets
-- Updates platform configuration files (manifests, plists, etc.) automatically
+## Contents
 
-## Platform Support
+- [Quick start](#quick-start)
+- [Platform support](#platform-support)
+- [Configure icons](#configure-icons)
+- [Configure flavors](#configure-flavors)
+- [Splash screen (experimental)](#splash-screen-experimental)
+- [Configuration reference](#configuration-reference)
+- [CLI](#cli)
+- [Safety and files modified](#safety-and-files-modified)
+- [Troubleshooting](#troubleshooting)
 
-| Platform | Icons | Flavors                | Splash |
-| -------- | ----- | ---------------------- | ------ |
-| Android  | ✅    | ✅                     | 🚧     |
-| iOS      | ✅    | ✅                     | 🚧     |
-| macOS    | ✅    | ✅                     | 🚧     |
-| Web      | ✅    | ❌ (uses default icon) | 🚧     |
-| Linux    | ✅    | ❌ (uses default icon) | 🚧     |
-| Windows  | ✅    | ❌ (uses default icon) | 🚧     |
+---
 
-## Installation
+## Quick start
 
-Add `flutter_app_icons_generator` as a dev dependency in your `pubspec.yaml`:
-
-```yaml
-dev_dependencies:
-  flutter_app_icons_generator: ^0.1.0
-```
-
-Then run:
+**1. Install.** Pick one:
 
 ```bash
-dart pub get
+# Per project (pins the version)
+dart pub add --dev flutter_app_icons_generator
+
+# Or globally
+dart pub global activate flutter_app_icons_generator
 ```
 
-## Usage
+With a global install, run `flutter_app_icons_generator` instead of `dart run flutter_app_icons_generator` in every command below.
 
-### Initialize configuration
+**2. Commit your work.** The tool edits native project files. Git is your undo (see [Safety](#safety-and-files-modified)).
 
-Generate a default `flutter_app_icons_generator.yml` configuration file:
+**3. Create the config.**
 
 ```bash
 dart run flutter_app_icons_generator --init
 ```
 
-### Configure
+This writes `flutter_app_icons_generator.yml` in your project root. Ready-made variants are in [`example/`](example/).
 
-Edit `flutter_app_icons_generator.yml` in your project root:
+**4. Point it at your images.**
 
 ```yaml
+# flutter_app_icons_generator.yml
 icon:
-  # Option 1: Single image for all platforms (simplest setup)
-  # all_platforms: assets/icon.png
-
-  # Option 2: Separate foreground and background (recommended)
-  foreground: assets/icon_foreground.png
+  foreground: assets/icon_foreground.png # transparent PNG, at least 1024x1024
   background: "#FFFFFF" # hex color or image path
 
-# Splash screen (optional)
-splash:
-  image: assets/splash.png
-  background_color: "#FFFFFF"
-
-# Platforms to generate (defaults to android + ios)
 platforms:
   - android
   - ios
-  # - macos
-  # - web
-  # - linux
-  # - windows
 ```
 
-### Generate icons
+**5. Generate.**
 
 ```bash
 dart run flutter_app_icons_generator
 ```
 
-### Verbose output
+Icons are written and native configs are updated. Review the result with `git diff`.
 
-```bash
-dart run flutter_app_icons_generator --verbose
-```
+---
 
-## App Flavors
+## Platform support
 
-App flavors let you generate different icons for different environments (dev, staging, prod) with automatic platform build system configuration — no manual Xcode or Gradle setup required.
+| Platform | Icons | Flavors | Splash | Icon output                                                           |
+| -------- | :---: | :-----: | :----: | --------------------------------------------------------------------- |
+| Android  |  ✅   |   ✅    |   🧪   | `android/app/src/main/res/mipmap-*/ic_launcher.png` + adaptive layers |
+| iOS      |  ✅   |   ✅    |   🧪   | `ios/Runner/Assets.xcassets/AppIcon.appiconset/` (1024×1024)          |
+| macOS    |  ✅   |   ✅    |   🧪   | `macos/Runner/Assets.xcassets/AppIcon.appiconset/` (16–1024 px)       |
+| Web      |  ✅   |   ❌    |   🧪   | `web/favicon.ico`, `web/icons/Icon-{192,512}.png` + maskable variants |
+| Linux    |  ✅   |   ❌    |   🧪   | `linux/app_icon.png` (512×512)                                        |
+| Windows  |  ✅   |   ❌    |   🧪   | `windows/runner/resources/app_icon.ico` (16–256 px)                   |
 
-### Configuration
+✅ supported · 🧪 experimental · ❌ not supported. Web, Linux and Windows always use the top-level `icon`, even when flavors are configured.
 
-```yaml
-icon:
-  foreground: assets/foreground.png
-  background: assets/background.png
+`platforms` defaults to `[android, ios]` when omitted.
 
-flavors:
-  dev:
-    bundle_identifier: com.example.myapp.dev
-    icon:
-      foreground: assets/dev_foreground.png
-      background: "#4CAF50"
-  prod:
-    bundle_identifier: com.example.myapp
-    icon:
-      foreground: assets/prod_foreground.png
-      background: "#1e1e2e"
+---
 
-platforms:
-  - ios
-  - android
-  - macos
-```
+## Configure icons
 
-### Flavor requirements
+### Foreground + background (recommended)
 
-| Field                              | Required | Description                                                                                                     |
-| ---------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
-| `flavors.<name>.bundle_identifier` | Yes      | Unique app ID for this flavor. Used as `applicationId` on Android and `PRODUCT_BUNDLE_IDENTIFIER` on iOS/macOS. |
-| `flavors.<name>.icon`              | Yes      | Icon configuration (same structure as top-level `icon`).                                                        |
-| `flavors.<name>.splash`            | No       | Optional splash screen for this flavor.                                                                         |
-
-**Validation rules:**
-
-- Every flavor must have a `bundle_identifier`
-- Each `bundle_identifier` must be unique across all flavors
-- When flavors are configured, the top-level `icon` is still required if non-flavor platforms (web, linux, windows) are in the platforms list
-
-### What gets generated
-
-#### Android
-
-For each flavor, the generator creates resources in `android/app/src/{flavor}/res/`:
-
-- Standard launcher icons in all density buckets (`mipmap-mdpi` through `mipmap-xxxhdpi`)
-- Adaptive icon layers (foreground/background PNGs + XML descriptor)
-- `values/colors.xml` with the background color (if using a hex color background)
-
-It also configures `build.gradle.kts` (or `build.gradle`) with:
-
-```kotlin
-flavorDimensions += listOf("app")
-productFlavors {
-    create("dev") {
-        dimension = "app"
-        applicationId = "com.example.myapp.dev"
-    }
-    create("prod") {
-        dimension = "app"
-        applicationId = "com.example.myapp"
-    }
-}
-```
-
-#### iOS
-
-For each flavor, the generator creates:
-
-- `ios/Runner/Assets.xcassets/AppIcon-{flavor}.appiconset/` — 1024x1024 icon + Contents.json
-- `ios/Flutter/{flavor}-Debug.xcconfig` — overrides bundle ID + icon name, includes `Debug.xcconfig`
-- `ios/Flutter/{flavor}-Release.xcconfig` — overrides bundle ID + icon name, includes `Release.xcconfig`
-- `ios/Flutter/{flavor}-Profile.xcconfig` — overrides bundle ID + icon name, includes `Release.xcconfig`
-- `ios/Runner.xcodeproj/xcshareddata/xcschemes/{flavor}.xcscheme` — Xcode scheme for this flavor
-
-The xcconfig files set:
-
-```
-PRODUCT_BUNDLE_IDENTIFIER = com.example.myapp.dev
-ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-dev
-```
-
-The `project.pbxproj` retains the default `AppIcon` reference — flavor-specific overrides are applied via the xcconfig/scheme mechanism.
-
-#### macOS
-
-macOS uses the same scheme/xcconfig mechanism as iOS. For each flavor, the generator creates:
-
-- `macos/Runner/Assets.xcassets/AppIcon-{flavor}.appiconset/` — ICNS icon (multi-size) + Contents.json
-- `macos/Flutter/{flavor}-Debug.xcconfig` — overrides bundle ID + icon name, includes `Flutter-Debug.xcconfig`
-- `macos/Flutter/{flavor}-Release.xcconfig` — overrides bundle ID + icon name, includes `Flutter-Release.xcconfig`
-- `macos/Flutter/{flavor}-Profile.xcconfig` — overrides bundle ID + icon name, includes `Flutter-Release.xcconfig`
-- `macos/Runner.xcodeproj/xcshareddata/xcschemes/{flavor}.xcscheme` — Xcode scheme for this flavor
-
-### Running with flavors
-
-After generation, use Flutter's `--flavor` flag:
-
-```bash
-flutter run --flavor dev
-flutter run --flavor prod
-flutter build ios --flavor prod
-flutter build macos --flavor prod
-flutter build appbundle --flavor prod
-```
-
-### Non-flavor platforms
-
-Platforms that don't support flavors (web, linux, windows) always use the top-level `icon` configuration. When flavors are configured and these platforms are in the list, the top-level `icon` section is required.
-
-## Existing Asset Detection
-
-When generated assets already exist, the CLI detects them and prompts for confirmation before overwriting:
-
-```
-⚠️  Existing generated assets detected:
-   • iOS [dev] AppIcon (AppIcon-dev.appiconset)
-   • iOS [prod] AppIcon (AppIcon-prod.appiconset)
-
-These will be removed and regenerated. Continue? [y/N]
-```
-
-This prevents accidental overwrites and makes the regeneration workflow explicit.
-
-## How It Works
-
-The package uses your `foreground` and `background` assets intelligently per platform:
-
-| Platform    | Behavior                                                                                                                                                                          |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Android** | Uses foreground + background as native adaptive icon layers. Foreground is placed within the 72dp safe zone on a 108dp canvas. Also generates composited standard launcher icons. |
-| **iOS**     | Composites foreground onto background with safe-zone padding, removes alpha. Single 1024x1024 icon.                                                                               |
-| **macOS**   | Composites foreground onto background with safe-zone padding, removes alpha. Generates a single `.icns` file with all required sizes.                                             |
-| **Windows** | Uses **foreground only** — transparency preserved, no padding applied. Generates multi-size ICO (16–256px).                                                                       |
-| **Web**     | Favicon uses **foreground only** (ICO, 48px). PWA icons use composited image with padding.                                                                                        |
-| **Linux**   | Composites foreground onto background with safe-zone padding. Single 512x512 PNG.                                                                                                 |
-
-### Safe-Zone Padding
-
-When compositing `foreground` onto `background`, the package automatically applies the **72/108 safe-zone ratio** (~66.67% content area, ~16.7% padding per side). This ensures your logo/icon content is never clipped by platform masks (rounded corners on iOS, circles/squircles on Android, etc.).
-
-This padding is only applied in **foreground + background mode**. If you use `all_platforms` with a pre-composited image, it's used as-is without modification.
-
-This means:
-
-- You provide **one foreground PNG** (your logo/icon on transparent background)
-- You provide **one background** (a hex color like `"#FFFFFF"` or an image path)
-- The package handles everything else — safe-zone padding, compositing, sizing, format conversion, alpha removal
-
-## Configuration Reference
-
-### Icon Configuration
+The tool composites the layers for each platform, applies safe-zone padding and converts formats.
 
 ```yaml
 icon:
-  # ── Simple Mode ──────────────────────────────────────────────
-  # One pre-composited image for everything (used as-is, no padding):
-  all_platforms: assets/icon.png
-
-  # ── Adaptive Mode (recommended) ─────────────────────────────
-  # Separate layers — the package composites per platform with safe-zone padding:
   foreground: assets/icon_foreground.png
-  background: "#FFFFFF" # hex color (e.g. "#4CAF50") or image path
+  background: "#1e1e2e" # hex color or image path
+  foreground_padding: 0.2 # optional
+```
 
-  # ── Platform Overrides (optional) ───────────────────────────
-  # Use a different foreground/background for a specific platform:
+`foreground_padding` insets the foreground from each canvas edge, as a fraction of the canvas (0.0–0.5, or a string like `"20%"`). The default is about 0.167, Android's safe-zone ratio. Use `0.0` for no padding.
+
+### Single image
+
+A pre-composited image is used as-is, with no padding.
+
+```yaml
+icon:
+  all_platforms: assets/icon.png
+```
+
+### Per-platform overrides
+
+```yaml
+icon:
+  foreground: assets/icon_foreground.png
+  background: "#FFFFFF"
   ios:
     foreground: assets/ios_foreground.png
-    background: "#FFFFFF"
+    background: "#000000"
+    foreground_padding: 0.1
   web:
     foreground: assets/web_icon.png
 ```
 
-| Field                        | Type   | Required | Description                                                    |
-| ---------------------------- | ------ | -------- | -------------------------------------------------------------- |
-| `icon.all_platforms`         | String | Yes\*    | Single image for all platforms (min 1024x1024, PNG/JPEG)       |
-| `icon.foreground`            | String | Yes\*    | Foreground layer (transparent PNG recommended)                 |
-| `icon.background`            | String | No       | Hex color or image path. If omitted, foreground is used as-is. |
-| `icon.<platform>.foreground` | String | No       | Platform-specific foreground override                          |
-| `icon.<platform>.background` | String | No       | Platform-specific background override                          |
+### Source images
 
-\*Either `all_platforms` OR `foreground` is required.
+| Asset                                       | Minimum   | Format    | Notes                                 |
+| ------------------------------------------- | --------- | --------- | ------------------------------------- |
+| `foreground`, `background`, `all_platforms` | 1024×1024 | PNG, JPEG | Transparent PNG foreground works best |
+| `splash.image`                              | 1024×1024 | PNG, JPEG | Centered on the splash screen         |
 
-### Splash Configuration
+Maximum is 50 MiB and 8192×8192 px. Paths are relative to the project root (`-p`) and must stay inside it.
 
-```yaml
-splash:
-  image: assets/splash.png
-  background_color: "#FFFFFF"
-```
+---
 
-| Field                     | Type   | Required | Description                            |
-| ------------------------- | ------ | -------- | -------------------------------------- |
-| `splash.image`            | String | Yes      | Path to splash screen source image     |
-| `splash.background_color` | String | No       | Hex background color for splash screen |
+## Configure flavors
 
-### Flavors Configuration
+Add a `flavors` block to get one icon set per environment, plus the build setup that makes `--flavor` work.
 
 ```yaml
+icon:
+  foreground: assets/foreground.png
+  background: "#FFFFFF"
+
 flavors:
   dev:
     bundle_identifier: com.example.myapp.dev
     icon:
-      foreground: assets/dev_foreground.png
+      foreground: assets/dev-foreground.png
       background: "#4CAF50"
-    splash:
-      image: assets/dev_splash.png
-      background_color: "#000000"
+      foreground_padding: 0.2 # optional, applies to all platforms of this flavor
+      android:
+        foreground_padding: 0.1 # optional, Android only
+      ios:
+        background: "#388E3C" # optional, iOS only
   prod:
     bundle_identifier: com.example.myapp
     icon:
-      foreground: assets/prod_foreground.png
+      foreground: assets/prod-foreground.png
       background: "#1e1e2e"
-```
 
-| Field                              | Type   | Required | Description                                          |
-| ---------------------------------- | ------ | -------- | ---------------------------------------------------- |
-| `flavors.<name>.bundle_identifier` | String | Yes      | Unique application ID for this flavor                |
-| `flavors.<name>.icon`              | Map    | Yes      | Icon config (same structure as top-level `icon`)     |
-| `flavors.<name>.splash`            | Map    | No       | Splash config (same structure as top-level `splash`) |
-
-### Platforms
-
-```yaml
 platforms:
   - android
   - ios
   - macos
-  - web
-  - linux
-  - windows
 ```
 
-Defaults to `android` and `ios` when omitted. Add any combination of the 6 supported platforms.
+Then run your app:
 
-## Source Image Requirements
-
-| Asset           | Min Size  | Format    | Notes                                           |
-| --------------- | --------- | --------- | ----------------------------------------------- |
-| `foreground`    | 1024x1024 | PNG, JPEG | Transparent PNG recommended for best results    |
-| `background`    | 1024x1024 | PNG, JPEG | Or use a hex color string instead               |
-| `all_platforms` | 1024x1024 | PNG, JPEG | Pre-composited, used as-is (no padding applied) |
-| `splash.image`  | 1024x1024 | PNG, JPEG | Centered on splash screen                       |
-
-**Tips:**
-
-- Use a **square PNG with transparent background** as your foreground for maximum flexibility
-- The package handles all downsizing — provide the largest size and it generates everything
-- For Windows, only the foreground is used (transparency preserved), so ensure your logo looks good without a background
-- The safe-zone padding ensures your icon content is never clipped by rounded corners or masks
-
-## Platform Output
-
-| Platform | Output                                                                      | Format           |
-| -------- | --------------------------------------------------------------------------- | ---------------- |
-| Android  | `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` + adaptive layers | PNG              |
-| iOS      | `AppIcon.appiconset/app_icon_1024.png` + Contents.json                      | PNG (1024x1024)  |
-| macOS    | `AppIcon.appiconset/app_icon.icns` + Contents.json                          | ICNS (16–1024px) |
-| Windows  | `windows/runner/resources/app_icon.ico`                                     | ICO (16–256px)   |
-| Web      | `web/favicon.ico` + `web/icons/Icon-{192,512}.png` + maskable variants      | ICO + PNG        |
-| Linux    | `linux/app_icon.png`                                                        | PNG (512x512)    |
-
-## CLI Options
-
-```
-Usage: dart run flutter_app_icons_generator [options]
-
---init           Generate a default flutter_app_icons_generator.yml config file.
--v, --verbose    Enable verbose output with detailed file paths.
--p, --project-root  Path to the Flutter project root (defaults to current directory).
--h, --help       Show usage information.
+```bash
+flutter run --flavor dev
+flutter build appbundle --flavor prod
+flutter build ios --flavor prod
 ```
 
-## License
+Rules:
 
-MIT License - see [LICENSE](LICENSE) for details.
+- Flavor names must match `[a-z][a-zA-Z0-9]*` and cannot be a Dart keyword. They become file names, Gradle flavors, Xcode schemes and enum values.
+- A flavor that omits `foreground_padding` inherits it from the top-level `icon` (and `icon.<platform>`). Sources and backgrounds are not inherited.
+- On iOS and macOS, the unflavored `AppIcon.appiconset` is not regenerated. Builds without `--flavor` still use it, and the CLI warns you.
+- App extensions, watch apps and app clips get their own flavor build configurations, and their bundle IDs are prefixed with the flavor's `bundle_identifier`.
 
-## Contributing
+### What is generated per flavor
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and contribution guidelines.
+| Platform | Result                                                                                                                                   |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Android  | Icons in `android/app/src/<flavor>/res/`, and `productFlavors` added to `build.gradle.kts` or `build.gradle`                             |
+| iOS      | `AppIcon-<flavor>.appiconset`, `ios/Flutter/{Debug,Release,Profile}-<flavor>.xcconfig`, `<flavor>.xcscheme`, cloned build configurations |
+| macOS    | Same as iOS, under `macos/`                                                                                                              |
+| Dart     | `lib/flavors.dart` (`Flavor` enum and `F` helper), `lib/main_<flavor>.dart` entry points, `.vscode/launch.json`                          |
+
+Re-running adds new flavors to `lib/flavors.dart` while the file still matches generated output. If you edited it, the file is left alone and the missing values are listed.
+
+---
+
+## Splash screen (experimental)
+
+```yaml
+splash:
+  image: assets/splash.png
+  background_color: "#FFFFFF" # web only
+```
+
+Only **web** shows the splash on its own: the image goes to `web/splash.png` and is injected into `web/index.html`. On other platforms the tool writes the image file only and does not edit launch screen files, so you wire it in yourself. The CLI prints a reminder whenever a splash is configured.
+
+| Platform | Written                                                       |
+| -------- | ------------------------------------------------------------- |
+| Android  | `drawable/splash.png` (`launch_background.xml` untouched)     |
+| iOS      | `LaunchImage` image set (`LaunchScreen.storyboard` untouched) |
+| macOS    | `LaunchImage` image set (no per-flavor splash)                |
+| Linux    | `linux/splash.png`                                            |
+| Windows  | `windows/runner/resources/splash.png`                         |
+
+Flavors accept their own `splash` block with the same fields.
+
+---
+
+## Configuration reference
+
+### `icon`
+
+| Field                           | Required | Description                                               |
+| ------------------------------- | -------- | --------------------------------------------------------- |
+| `all_platforms`                 | Yes\*    | Pre-composited image for all platforms                    |
+| `foreground`                    | Yes\*    | Foreground layer, transparent PNG recommended             |
+| `background`                    | No       | Hex color or image path. Omit to use the foreground as-is |
+| `foreground_padding`            | No       | Inset fraction, 0.0–0.5. Default ~0.167                   |
+| `<platform>.foreground`         | No       | Platform-specific foreground                              |
+| `<platform>.background`         | No       | Platform-specific background                              |
+| `<platform>.foreground_padding` | No       | Platform-specific padding                                 |
+
+\*Set `all_platforms` **or** `foreground`.
+
+### `splash`
+
+| Field              | Required | Description          |
+| ------------------ | -------- | -------------------- |
+| `image`            | Yes      | Path to splash image |
+| `background_color` | No       | Hex color (web only) |
+
+### `flavors.<name>`
+
+| Field               | Required | Description                                                                             |
+| ------------------- | -------- | --------------------------------------------------------------------------------------- |
+| `bundle_identifier` | Yes      | App ID. Becomes `applicationId` on Android and `PRODUCT_BUNDLE_IDENTIFIER` on iOS/macOS |
+| `icon`              | Yes      | Same structure as top-level `icon`                                                      |
+| `splash`            | No       | Same structure as top-level `splash`                                                    |
+
+### `platforms`
+
+A list of `android`, `ios`, `macos`, `web`, `linux`, `windows`. Default: `[android, ios]`.
+
+---
+
+## CLI
+
+```
+dart run flutter_app_icons_generator [options]
+
+--init                  Create a default config file
+-p, --project-root      Flutter project root (default: current directory)
+-v, --verbose           Show detailed file paths
+--skip-git-check        Skip the uncommitted-changes warning
+--allow-external-paths  Allow source images outside the project root
+-h, --help              Show help
+```
+
+| Exit code | Meaning                                                                                        |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| `0`       | Success. Also returned for `--help`, `--init`, and when you answer `N` at the overwrite prompt |
+| `1`       | Invalid arguments, missing or invalid config, unsafe config, or **every** platform failed      |
+
+Errors print as one-line messages, never stack traces. If some platforms succeed and others fail, the exit code is `0` and failed platforms are marked `❌`, so check the output in CI.
+
+If icons were generated before, the CLI lists them and asks `Continue? [y/N]` before removing and regenerating them.
+
+---
+
+## Safety and files modified
+
+The tool edits native project files and keeps no backups. Use git:
+
+1. Run on a clean tree. Commit or stash first. The CLI warns about uncommitted changes in `android/`, `ios/`, `macos/`, `linux/`, `windows/` and `web/`. Pass `--skip-git-check` to silence it (for CI, or when the project is not a git repository).
+2. Review afterwards with `git diff` and `git status`.
+3. Undo with `git restore <path>`.
+
+Checks that run before anything is written (failure exits with `1`):
+
+- Source paths must stay inside the project root. `../`, absolute paths and symlinks pointing outside are rejected unless you pass `--allow-external-paths`.
+- Flavor names must be valid (see [flavors](#configure-flavors)).
+- Images must be non-empty, readable, and within the size limits.
+
+If one platform fails, the others continue. Files that platform had already written stay on disk, so check `git status`.
+
+Native files are edited structurally (XML DOM for manifests and plists, a parser for `project.pbxproj`). Running twice gives identical files. Previously generated icon assets for the targeted platforms are deleted before regenerating.
+
+| Platform | Existing files edited                                                              | Extra, with flavors                                                                          |
+| -------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Android  | `AndroidManifest.xml` (`android:icon`), `res/values/colors.xml` (hex `background`) | `android/app/build.gradle.kts` or `build.gradle`                                             |
+| iOS      | `ios/Runner.xcodeproj/project.pbxproj`                                             | `project.pbxproj`, `ios/Podfile`                                                             |
+| macOS    | `macos/Runner.xcodeproj/project.pbxproj` (also removes legacy `.icns`)             | `project.pbxproj`, `macos/Podfile`                                                           |
+| Web      | `web/manifest.json`, `web/index.html` (favicon link, and splash if configured)     | none                                                                                         |
+| Linux    | `linux/runner/my_application.cc` (window icon), if the expected code is found      | none                                                                                         |
+| Windows  | `windows/runner/Runner.rc` (icon path), if the expected line is found              | none                                                                                         |
+| Dart     | none                                                                               | `lib/main.dart` (`main()` returns `FutureOr<void>`), plus the new files listed under flavors |
+
+---
+
+## Troubleshooting
+
+| Message or symptom                                 | Fix                                                                                                                                                                                 |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Configuration file not found`                     | Run from the project root, pass `-p <path>`, or create the file with `--init`.                                                                                                      |
+| `Source image not found`                           | Paths resolve against the project root (`-p`), not the current directory. Check the path and spelling.                                                                              |
+| Source path rejected as outside the project        | Move the image into the project, or pass `--allow-external-paths`.                                                                                                                  |
+| `Image dimensions ... are below minimum 1024x1024` | Export the source at 1024×1024 or larger.                                                                                                                                           |
+| `Unsupported format`                               | Only PNG and JPEG are accepted. Convert SVG or WebP first.                                                                                                                          |
+| `Missing required fields: ...`                     | All problems are listed at once. Common causes: no `icon.foreground` or `all_platforms`, a flavor without `bundle_identifier`, or `foreground_padding` outside 0.0–0.5.             |
+| Invalid flavor name                                | Use `[a-z][a-zA-Z0-9]*` and avoid Dart keywords.                                                                                                                                    |
+| `Cannot parse pbxproj ...`                         | The file was left untouched. Check that it opens in Xcode, then open an issue with the line and column from the message.                                                            |
+| Linux or Windows icon not picked up                | Custom runner code did not match what the tool looks for, so the edit was skipped. Set `app_icon.png` in `my_application.cc`, or `resources\\app_icon.ico` in `Runner.rc`, by hand. |
+| Old icon shows on iOS or macOS with flavors        | You built without `--flavor`. The unflavored `AppIcon.appiconset` is not regenerated. Build with `--flavor <name>`.                                                                 |
+| Splash not shown outside web                       | Expected. See [Splash screen](#splash-screen-experimental).                                                                                                                         |
+
+---
+
+## License and contributing
+
+MIT, see [LICENSE](LICENSE). Development setup is in [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -1,10 +1,11 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Example: Basic setup (no flavors)
+# Example: Adaptive icon (foreground + color background)
 # ─────────────────────────────────────────────────────────────────────────────
-# Generate one set of icons for all platforms using adaptive foreground + background.
+# Generate adaptive icons for all platforms using a foreground layer composited
+# onto a solid color background.
 
 icon:
-  foreground: assets/icon_foreground.png
+  foreground: assets/foreground.png
   background: "#4CAF50"
 
 platforms:

@@ -1,0 +1,8 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Example: Android + iOS only (default platforms)
+# ─────────────────────────────────────────────────────────────────────────────
+# When `platforms` is omitted, defaults to android and ios.
+
+icon:
+  foreground: assets/foreground.png
+  background: "#1e1e2e"

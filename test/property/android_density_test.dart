@@ -9,11 +9,11 @@
 
 import 'dart:io';
 
-import 'package:glados/glados.dart';
-import 'package:image/image.dart' as img;
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 import 'package:flutter_app_icons_generator/src/platforms/android/android_icon_generator.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
+import 'package:glados/glados.dart';
+import 'package:image/image.dart' as img;
 
 /// Holds a generated source image size for testing.
 class SourceImageSize {
@@ -98,29 +98,45 @@ void main() {
           final outputFile = File(outputPath);
 
           // Verify the file exists.
-          expect(outputFile.existsSync(), isTrue,
-              reason: 'Expected icon file at $bucket to exist '
-                  '(source: ${sourceSize.width}x${sourceSize.height})');
+          expect(
+            outputFile.existsSync(),
+            isTrue,
+            reason:
+                'Expected icon file at $bucket to exist '
+                '(source: ${sourceSize.width}x${sourceSize.height})',
+          );
 
           // Decode and verify dimensions.
           final decoded = img.decodePng(outputFile.readAsBytesSync());
-          expect(decoded, isNotNull,
-              reason: 'Icon at $bucket should be a valid PNG');
-          expect(decoded!.width, equals(expectedSize),
-              reason:
-                  'Icon at $bucket should be ${expectedSize}x$expectedSize, '
-                  'got ${decoded.width}x${decoded.height}');
-          expect(decoded.height, equals(expectedSize),
-              reason:
-                  'Icon at $bucket should be ${expectedSize}x$expectedSize, '
-                  'got ${decoded.width}x${decoded.height}');
+          expect(
+            decoded,
+            isNotNull,
+            reason: 'Icon at $bucket should be a valid PNG',
+          );
+          expect(
+            decoded!.width,
+            equals(expectedSize),
+            reason:
+                'Icon at $bucket should be ${expectedSize}x$expectedSize, '
+                'got ${decoded.width}x${decoded.height}',
+          );
+          expect(
+            decoded.height,
+            equals(expectedSize),
+            reason:
+                'Icon at $bucket should be ${expectedSize}x$expectedSize, '
+                'got ${decoded.width}x${decoded.height}',
+          );
 
           generatedFiles.add(outputPath);
         }
 
         // Verify exactly 5 files generated (one per bucket).
-        expect(generatedFiles.length, equals(5),
-            reason: 'Should generate exactly 5 density bucket icons');
+        expect(
+          generatedFiles.length,
+          equals(5),
+          reason: 'Should generate exactly 5 density bucket icons',
+        );
       },
     );
   });

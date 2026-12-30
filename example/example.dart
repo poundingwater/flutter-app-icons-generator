@@ -43,12 +43,12 @@
 ///   dev:
 ///     bundle_identifier: com.example.myapp.dev
 ///     icon:
-///       foreground: assets/dev_foreground.png
+///       foreground: assets/dev-foreground.png
 ///       background: "#4CAF50"
 ///   prod:
 ///     bundle_identifier: com.example.myapp
 ///     icon:
-///       foreground: assets/prod_foreground.png
+///       foreground: assets/prod-foreground.png
 ///       background: "#1e1e2e"
 ///
 /// platforms:
@@ -69,8 +69,9 @@ library;
 import 'package:flutter_app_icons_generator/flutter_app_icons_generator.dart';
 
 Future<void> main() async {
-  // Programmatic usage (typically you just use the CLI):
-  final runner = CliRunner();
-  final exitCode = await runner.run(['--verbose']);
-  print('Exit code: $exitCode');
+  // The CLI is the primary interface. The library exposes the config model
+  // for programmatic use, for example to inspect a project's configuration.
+  final config = await const YamlConfigParser().parse('.');
+  // ignore: avoid_print, example output for readers.
+  print('Platforms: ${config.platforms.map((p) => p.name).join(', ')}');
 }

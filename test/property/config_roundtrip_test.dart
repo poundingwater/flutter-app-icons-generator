@@ -8,11 +8,11 @@
 
 import 'dart:io';
 
-import 'package:glados/glados.dart';
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 import 'package:flutter_app_icons_generator/src/config/config_printer.dart';
 import 'package:flutter_app_icons_generator/src/config/yaml_config_parser.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
+import 'package:glados/glados.dart';
 
 /// Custom generators for the config domain types.
 extension ConfigGenerators on Any {
@@ -20,7 +20,7 @@ extension ConfigGenerators on Any {
   Generator<String> get hexColor {
     return simple(
       generate: (random, size) {
-        final chars = '0123456789ABCDEF';
+        const chars = '0123456789ABCDEF';
         final buffer = StringBuffer('#');
         for (var i = 0; i < 6; i++) {
           buffer.write(chars[random.nextInt(16)]);
@@ -42,7 +42,7 @@ extension ConfigGenerators on Any {
         final segCount = random.nextInt(size.clamp(1, 4)) + 1;
         for (var i = 0; i < segCount; i++) {
           final len = random.nextInt(8) + 3;
-          final chars = 'abcdefghijklmnopqrstuvwxyz0123456789_';
+          const chars = 'abcdefghijklmnopqrstuvwxyz0123456789_';
           final buffer = StringBuffer();
           // First char is always a letter
           buffer.write(chars[random.nextInt(26)]);
@@ -102,17 +102,13 @@ extension ConfigGenerators on Any {
   Generator<IconConfig> get iconConfig {
     return either(
       // Combined image mode
-      safePath.map(
-        (path) => IconConfig(allPlatforms: path),
-      ),
+      safePath.map((path) => IconConfig(allPlatforms: path)),
       // Adaptive mode (foreground + background)
       combine2(
         safePath,
         backgroundConfig,
-        (String fg, BackgroundConfig bg) => IconConfig(
-          foregroundPath: fg,
-          background: bg,
-        ),
+        (String fg, BackgroundConfig bg) =>
+            IconConfig(foregroundPath: fg, background: bg),
       ),
     );
   }
@@ -123,17 +119,13 @@ extension ConfigGenerators on Any {
       // No splash
       always(null),
       // Splash with image only
-      safePath.map(
-        (path) => SplashConfig(imagePath: path),
-      ),
+      safePath.map((path) => SplashConfig(imagePath: path)),
       // Splash with image and background color
       combine2(
         safePath,
         hexColor,
-        (String path, String color) => SplashConfig(
-          imagePath: path,
-          backgroundColor: color,
-        ),
+        (String path, String color) =>
+            SplashConfig(imagePath: path, backgroundColor: color),
       ),
     );
   }
@@ -145,11 +137,7 @@ extension ConfigGenerators on Any {
       splashConfig,
       platformSet,
       (IconConfig icon, SplashConfig? splash, Set<Platform> platforms) =>
-          AppIconsConfig(
-        icon: icon,
-        splash: splash,
-        platforms: platforms,
-      ),
+          AppIconsConfig(icon: icon, splash: splash, platforms: platforms),
     );
   }
 }
@@ -168,31 +156,45 @@ void main() {
       }
     });
 
-    Glados(any.appIconsConfig, ExploreConfig(numRuns: 100))
-        .test('print then parse produces semantically equivalent config',
-            (config) async {
-      // Print the config to YAML
-      final printer = YamlConfigPrinter();
-      final yamlOutput = printer.print(config);
+    Glados(any.appIconsConfig, ExploreConfig(numRuns: 100)).test(
+      'print then parse produces semantically equivalent config',
+      (config) async {
+        // Print the config to YAML
+        final printer = YamlConfigPrinter();
+        final yamlOutput = printer.print(config);
 
-      // Write YAML to temp file
-      final configFile =
-          File('${tempDir.path}/flutter_app_icons_generator.yml');
-      configFile.writeAsStringSync(yamlOutput);
+        // Write YAML to temp file
+        final configFile = File(
+          '${tempDir.path}/flutter_app_icons_generator.yml',
+        );
+        configFile.writeAsStringSync(yamlOutput);
 
-      // Parse the YAML back
-      final parser = YamlConfigParser();
-      final parsed = await parser.parse(tempDir.path);
+        // Parse the YAML back
+        const parser = YamlConfigParser();
+        final parsed = await parser.parse(tempDir.path);
 
-      // Assert semantic equality
-      expect(parsed.icon, equals(config.icon),
-          reason: 'IconConfig should round-trip');
-      expect(parsed.splash, equals(config.splash),
-          reason: 'SplashConfig should round-trip');
-      expect(parsed.platforms, equals(config.platforms),
-          reason: 'Platforms should round-trip');
-      expect(parsed, equals(config),
-          reason: 'Full AppIconsConfig should round-trip');
-    });
+        // Assert semantic equality
+        expect(
+          parsed.icon,
+          equals(config.icon),
+          reason: 'IconConfig should round-trip',
+        );
+        expect(
+          parsed.splash,
+          equals(config.splash),
+          reason: 'SplashConfig should round-trip',
+        );
+        expect(
+          parsed.platforms,
+          equals(config.platforms),
+          reason: 'Platforms should round-trip',
+        );
+        expect(
+          parsed,
+          equals(config),
+          reason: 'Full AppIconsConfig should round-trip',
+        );
+      },
+    );
   });
 }

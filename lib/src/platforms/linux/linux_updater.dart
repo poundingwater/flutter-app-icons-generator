@@ -15,9 +15,22 @@ class LinuxUpdater implements PlatformUpdater {
   static const String _iconFileName = 'app_icon.png';
 
   /// Candidate runner file names in order of preference.
-  static const List<String> _runnerFileNames = [
-    'my_application.cc',
-    'main.cc',
+  static const List<String> _runnerFileNames = ['my_application.cc', 'main.cc'];
+
+  /// Insertion anchors in order of preference. Templates differ: older ones
+  /// call `gtk_window_set_default_size`, newer ones may only show the window.
+  static final List<({RegExp pattern, bool before})> _anchors = [
+    (
+      pattern: RegExp(r'gtk_window_set_default_size\s*\([^)]*\)\s*;'),
+      before: false,
+    ),
+    (
+      pattern: RegExp(
+        r'gtk_widget_show\s*\(\s*GTK_WIDGET\s*\(\s*window\s*\)\s*\)\s*;',
+      ),
+      before: true,
+    ),
+    (pattern: RegExp(r'GtkWindow\s*\*\s*window\s*=[^;]*;'), before: false),
   ];
 
   @override
@@ -52,10 +65,7 @@ class LinuxUpdater implements PlatformUpdater {
   /// Finds the first matching runner file in [linuxDir].
   File? _findRunnerFile(Directory linuxDir) {
     // Check both the linux root and linux/runner subdirectory.
-    final searchDirs = [
-      linuxDir,
-      Directory('${linuxDir.path}/runner'),
-    ];
+    final searchDirs = [linuxDir, Directory('${linuxDir.path}/runner')];
 
     for (final dir in searchDirs) {
       if (!dir.existsSync()) continue;
@@ -80,8 +90,10 @@ class LinuxUpdater implements PlatformUpdater {
     }
 
     // Look for an existing gtk_window_set_icon_from_file call.
+    // Arguments may contain one level of nested parentheses, e.g.
+    // `GTK_WINDOW(window)`, so `[^)]*` alone would stop too early.
     final iconFromFilePattern = RegExp(
-      r'gtk_window_set_icon_from_file\s*\([^)]*\)',
+      r'gtk_window_set_icon_from_file\s*\((?:[^()]|\([^()]*\))*\)',
     );
 
     if (iconFromFilePattern.hasMatch(content)) {
@@ -94,22 +106,18 @@ class LinuxUpdater implements PlatformUpdater {
       return;
     }
 
-    // Look for the gtk_window_set_default_size or gtk_widget_show pattern
-    // to insert our icon reference after the window is created.
-    final windowShowPattern = RegExp(
-      r'(gtk_window_set_default_size\s*\([^)]*\)\s*;)',
-    );
-
-    if (windowShowPattern.hasMatch(content)) {
-      content = content.replaceFirst(
-        windowShowPattern,
-        '${windowShowPattern.firstMatch(content)!.group(0)}\n'
-        '  gtk_window_set_icon_from_file(GTK_WINDOW(window), "$_iconFileName", nullptr);',
-      );
+    // Try each anchor in order of preference; the first that matches wins.
+    const call =
+        'gtk_window_set_icon_from_file(GTK_WINDOW(window), "$_iconFileName", nullptr);';
+    for (final anchor in _anchors) {
+      final match = anchor.pattern.firstMatch(content);
+      if (match == null) continue;
+      final text = anchor.before ? '$call\n  ' : '\n  $call';
+      final at = anchor.before ? match.start : match.end;
+      content = content.replaceRange(at, at, text);
       runnerFile.writeAsStringSync(content);
       return;
     }
-
     // Could not find a suitable insertion point — best-effort, skip.
     stderr.writeln(
       '[Linux] Verification skipped: could not locate icon insertion point '

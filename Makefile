@@ -1,4 +1,4 @@
-# Makefile for JholaXL Development
+# Makefile for Flutter App Icons Generator
 
 # Include command modules
 include scripts/*.mk

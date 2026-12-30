@@ -8,9 +8,9 @@
 
 import 'dart:typed_data';
 
+import 'package:flutter_app_icons_generator/src/core/default_image_optimizer.dart';
 import 'package:glados/glados.dart';
 import 'package:image/image.dart' as img;
-import 'package:flutter_app_icons_generator/src/core/default_image_optimizer.dart';
 
 /// Custom generator for small random images (4x4 to 32x32) with random RGBA pixels.
 extension ImageGenerators on Any {
@@ -59,7 +59,7 @@ void main() {
     Glados(any.randomImage, ExploreConfig(numRuns: 100)).test(
       'encode to PNG then decode back produces pixel-identical output',
       (originalImage) {
-        final optimizer = const DefaultImageOptimizer();
+        const optimizer = DefaultImageOptimizer();
 
         // Encode the image to PNG using lossless compression (default level)
         final pngBytes = optimizer.encodePng(originalImage);
@@ -71,10 +71,16 @@ void main() {
         expect(decoded, isNotNull, reason: 'Decoded image should not be null');
 
         // Verify dimensions are preserved
-        expect(decoded!.width, equals(originalImage.width),
-            reason: 'Width should be preserved after PNG round-trip');
-        expect(decoded.height, equals(originalImage.height),
-            reason: 'Height should be preserved after PNG round-trip');
+        expect(
+          decoded!.width,
+          equals(originalImage.width),
+          reason: 'Width should be preserved after PNG round-trip',
+        );
+        expect(
+          decoded.height,
+          equals(originalImage.height),
+          reason: 'Height should be preserved after PNG round-trip',
+        );
 
         // Verify every pixel is identical
         for (var y = 0; y < originalImage.height; y++) {
@@ -82,14 +88,26 @@ void main() {
             final originalPixel = originalImage.getPixel(x, y);
             final decodedPixel = decoded.getPixel(x, y);
 
-            expect(decodedPixel.r.toInt(), equals(originalPixel.r.toInt()),
-                reason: 'Red channel mismatch at ($x, $y)');
-            expect(decodedPixel.g.toInt(), equals(originalPixel.g.toInt()),
-                reason: 'Green channel mismatch at ($x, $y)');
-            expect(decodedPixel.b.toInt(), equals(originalPixel.b.toInt()),
-                reason: 'Blue channel mismatch at ($x, $y)');
-            expect(decodedPixel.a.toInt(), equals(originalPixel.a.toInt()),
-                reason: 'Alpha channel mismatch at ($x, $y)');
+            expect(
+              decodedPixel.r.toInt(),
+              equals(originalPixel.r.toInt()),
+              reason: 'Red channel mismatch at ($x, $y)',
+            );
+            expect(
+              decodedPixel.g.toInt(),
+              equals(originalPixel.g.toInt()),
+              reason: 'Green channel mismatch at ($x, $y)',
+            );
+            expect(
+              decodedPixel.b.toInt(),
+              equals(originalPixel.b.toInt()),
+              reason: 'Blue channel mismatch at ($x, $y)',
+            );
+            expect(
+              decodedPixel.a.toInt(),
+              equals(originalPixel.a.toInt()),
+              reason: 'Alpha channel mismatch at ($x, $y)',
+            );
           }
         }
       },

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
+import 'package:flutter_app_icons_generator/src/config/config_validator.dart';
 import 'package:flutter_app_icons_generator/src/config/yaml_config_parser.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 import 'package:flutter_app_icons_generator/src/shared/exceptions.dart';
@@ -21,8 +22,9 @@ void main() {
 
   /// Helper to write a YAML config file in the temp directory.
   void writeConfig(String content) {
-    File('${tempDir.path}/flutter_app_icons_generator.yml')
-        .writeAsStringSync(content);
+    File(
+      '${tempDir.path}/flutter_app_icons_generator.yml',
+    ).writeAsStringSync(content);
   }
 
   group('YamlConfigParser', () {
@@ -64,16 +66,18 @@ icon:
         expect(config.icon.isAdaptive, isFalse);
       });
 
-      test('has no foreground or background when using combined image',
-          () async {
-        writeConfig('''
+      test(
+        'has no foreground or background when using combined image',
+        () async {
+          writeConfig('''
 icon:
   image: assets/icon.png
 ''');
-        final config = await parser.parse(tempDir.path);
-        expect(config.icon.foregroundPath, isNull);
-        expect(config.icon.background, isNull);
-      });
+          final config = await parser.parse(tempDir.path);
+          expect(config.icon.foregroundPath, isNull);
+          expect(config.icon.background, isNull);
+        },
+      );
     });
 
     group('icon config - adaptive icon', () {
@@ -129,15 +133,15 @@ icon:
         expect(config.icon.isAdaptive, isFalse);
       });
 
-      test(
-          'throws ConfigValidationException when neither all_platforms '
+      test('throws ConfigValidationException when neither all_platforms '
           'nor foreground provided', () {
         writeConfig('''
 icon:
   background: "#FFFFFF"
 ''');
         expect(
-          () => parser.parse(tempDir.path),
+          () async =>
+              ConfigValidator.validate(await parser.parse(tempDir.path)),
           throwsA(isA<ConfigValidationException>()),
         );
       });
@@ -239,11 +243,42 @@ platforms:
         expect(config.icon.isAdaptive, isTrue);
         expect(config.splash, isNotNull);
         expect(config.platforms.length, 3);
-        expect(
-          config.platforms,
-          {Platform.android, Platform.ios, Platform.web},
-        );
+        expect(config.platforms, {
+          Platform.android,
+          Platform.ios,
+          Platform.web,
+        });
       });
+    });
+  });
+  group('flavor foreground_padding inheritance', () {
+    String cfg(String flavorIcon) =>
+        '''
+icon:
+  foreground: a.png
+  foreground_padding: 0.38
+  ios:
+    foreground_padding: 0.14
+flavors:
+  dev:
+    bundle_identifier: com.example.dev
+    icon:
+      foreground: dev.png
+$flavorIcon
+''';
+
+    test('inherits top-level and platform padding', () async {
+      writeConfig(cfg(''));
+      final icon = (await parser.parse(tempDir.path)).flavors['dev']!.icon;
+      expect(icon.foregroundPadding, 0.38);
+      expect(icon.platformOverrides[Platform.ios]?.foregroundPadding, 0.14);
+    });
+
+    test('flavor own padding wins and blocks base platform padding', () async {
+      writeConfig(cfg('      foreground_padding: 0.2'));
+      final icon = (await parser.parse(tempDir.path)).flavors['dev']!.icon;
+      expect(icon.foregroundPadding, 0.2);
+      expect(icon.platformOverrides, isEmpty);
     });
   });
 }

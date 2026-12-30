@@ -55,8 +55,9 @@ Edit `flutter_app_icons_generator.yml`:
 
 ```yaml
 icon:
-  foreground: assets/icon_foreground.png
+  foreground: assets/foreground.png
   background: "#4CAF50" # hex color or path to image
+  foreground_padding: 0.2 # optional — inset foreground by 20% per side (default: ~0.167)
 
 platforms:
   - android
@@ -99,19 +100,20 @@ Different icon per environment — fully automated build system configuration.
 
 ```yaml
 icon:
-  foreground: assets/icon_foreground.png
+  foreground: assets/foreground.png
   background: assets/background.png
 
 flavors:
   dev:
     bundle_identifier: com.example.myapp.dev
     icon:
-      foreground: assets/dev_foreground.png
+      foreground: assets/dev-foreground.png
       background: "#4CAF50"
+      foreground_padding: 0.15
   prod:
     bundle_identifier: com.example.myapp
     icon:
-      foreground: assets/prod_foreground.png
+      foreground: assets/prod-foreground.png
       background: "#1e1e2e"
 
 platforms:
@@ -162,6 +164,7 @@ flutter build ios --flavor prod
 | **Adaptive** (recommended) | `foreground` + `background` | You have a logo and want platform-optimized icons |
 | **Simple**                 | `all_platforms: path.png`   | You have a pre-composited square icon             |
 | **Platform override**      | `icon.ios.foreground`       | You need a different look on a specific platform  |
+| **Custom padding**         | `foreground_padding: 0.2`   | Control how much the foreground is inset          |
 
 ### Platform Behavior
 

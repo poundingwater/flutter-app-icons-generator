@@ -1,25 +1,16 @@
 import 'dart:io';
 
-import 'package:yaml/yaml.dart';
-
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 import 'package:flutter_app_icons_generator/src/config/config_parser.dart';
+import 'package:flutter_app_icons_generator/src/config/yaml_icon_section_parser.dart';
+import 'package:flutter_app_icons_generator/src/config/yaml_section_parsers.dart';
+import 'package:flutter_app_icons_generator/src/flavors/flavor_model.dart';
 import 'package:flutter_app_icons_generator/src/flavors/flavor_parser.dart';
-import 'package:flutter_app_icons_generator/src/shared/constants.dart';
 import 'package:flutter_app_icons_generator/src/shared/exceptions.dart';
+import 'package:yaml/yaml.dart';
 
 /// Default config file name looked up in the project root.
 const String _configFileName = 'flutter_app_icons_generator.yml';
-
-/// Platform names that can appear as keys under the `icon` section.
-const Set<String> _platformKeys = {
-  'android',
-  'ios',
-  'macos',
-  'web',
-  'linux',
-  'windows',
-};
 
 /// Concrete implementation of [ConfigParser] that reads and validates
 /// a `flutter_app_icons_generator.yml` file using the `yaml` package.
@@ -63,187 +54,46 @@ class YamlConfigParser implements ConfigParser {
     // we can parse them if they exist.
     IconConfig? iconConfig;
     try {
-      iconConfig = _parseIconConfig(yaml);
+      iconConfig = YamlIconSectionParser.parseIcon(yaml);
     } catch (e) {
       // If flavors exist, we can ignore the missing root icon error.
       // But we need to ensure at least flavors exist.
     }
 
-    final splashConfig = _parseSplashConfig(yaml);
-    final platforms = _parsePlatforms(yaml);
+    final splashConfig = YamlSectionParsers.parseSplash(yaml);
+    final platforms = YamlSectionParsers.parsePlatforms(yaml);
 
-    final flavors = FlavorParser.parseFlavors(
+    var flavors = FlavorParser.parseFlavors(
       yaml,
-      parseIcon: _parseIconConfig,
-      parseSplash: _parseSplashConfig,
+      parseIcon: YamlIconSectionParser.parseIcon,
+      parseSplash: YamlSectionParsers.parseSplash,
     );
+    // Flavors inherit foreground_padding from the top-level icon.
+    final baseIcon = iconConfig;
+    if (baseIcon != null) {
+      flavors = {
+        for (final e in flavors.entries)
+          e.key: FlavorConfig(
+            icon: e.value.icon.withPaddingDefaultsFrom(baseIcon),
+            bundleIdentifier: e.value.bundleIdentifier,
+            splash: e.value.splash,
+          ),
+      };
+    }
 
     if (iconConfig == null && flavors.isEmpty) {
       throw ConfigValidationException(['icon']);
-    }
-
-    // When flavors are configured, platforms that don't support flavors
-    // (web, linux, windows) still need a default icon config.
-    if (flavors.isNotEmpty) {
-      final nonFlavorPlatforms = platforms.where(
-        (p) =>
-            p != Platform.android && p != Platform.ios && p != Platform.macos,
-      );
-
-      if (nonFlavorPlatforms.isNotEmpty) {
-        final hasDefaultIcon = iconConfig != null &&
-            (iconConfig.allPlatforms != null ||
-                iconConfig.foregroundPath != null);
-        if (!hasDefaultIcon) {
-          throw ConfigValidationException([
-            'icon (required for platforms that do not support flavors: '
-                '${nonFlavorPlatforms.map((p) => p.name).join(", ")})',
-          ]);
-        }
-      }
     }
 
     // Default icon config if missing (only allowed when flavors are present
     // and all platforms support flavors)
     iconConfig ??= const IconConfig();
 
-    final config = AppIconsConfig(
+    return AppIconsConfig(
       icon: iconConfig,
       splash: splashConfig,
       flavors: flavors,
       platforms: platforms,
     );
-
-    if (!config.isValid && flavors.isEmpty) {
-      throw ConfigValidationException([
-        'icon.all_platforms or icon.foreground',
-      ]);
-    }
-
-    return config;
-  }
-
-  /// Parses the `icon` section of the YAML config.
-  ///
-  /// Supports:
-  /// - `all_platforms` — single image fallback
-  /// - `foreground` + optional `background` — adaptive layers
-  /// - Platform keys (android, ios, etc.) — platform-specific overrides
-  /// - Legacy `image` key — treated as `all_platforms` for backward compat
-  IconConfig _parseIconConfig(YamlMap yaml) {
-    final iconNode = yaml['icon'];
-    if (iconNode == null) {
-      throw ConfigValidationException(['icon']);
-    }
-    if (iconNode is! YamlMap) {
-      throw ConfigParseException('Expected "icon" to be a map');
-    }
-
-    // Support legacy `image` key as alias for `all_platforms`.
-    final allPlatforms =
-        (iconNode['all_platforms'] ?? iconNode['image']) as String?;
-    final foregroundPath = iconNode['foreground'] as String?;
-    final backgroundValue = iconNode['background'];
-
-    BackgroundConfig? background;
-    if (backgroundValue != null) {
-      background = _parseBackground(backgroundValue);
-    }
-
-    // Parse platform-specific overrides.
-    final platformOverrides = <Platform, PlatformIconConfig>{};
-    for (final platformKey in _platformKeys) {
-      final platformNode = iconNode[platformKey];
-      if (platformNode == null) continue;
-
-      if (platformNode is! YamlMap) {
-        throw ConfigParseException(
-          'Expected "icon.$platformKey" to be a map',
-        );
-      }
-
-      final platformForeground = platformNode['foreground'] as String?;
-      if (platformForeground == null) {
-        throw ConfigValidationException(['icon.$platformKey.foreground']);
-      }
-
-      final platformBgValue = platformNode['background'];
-      BackgroundConfig? platformBackground;
-      if (platformBgValue != null) {
-        platformBackground = _parseBackground(platformBgValue);
-      }
-
-      final platform = Platform.values.firstWhere((p) => p.name == platformKey);
-      platformOverrides[platform] = PlatformIconConfig(
-        foregroundPath: platformForeground,
-        background: platformBackground,
-      );
-    }
-
-    return IconConfig(
-      allPlatforms: allPlatforms,
-      foregroundPath: foregroundPath,
-      background: background,
-      platformOverrides: platformOverrides,
-    );
-  }
-
-  /// Parses a background value — either a hex color string or image path.
-  BackgroundConfig _parseBackground(dynamic value) {
-    final bgStr = value.toString();
-    if (bgStr.startsWith('#')) {
-      return BackgroundColor(bgStr);
-    } else {
-      return BackgroundImage(bgStr);
-    }
-  }
-
-  /// Parses the optional `splash` section of the YAML config.
-  SplashConfig? _parseSplashConfig(YamlMap yaml) {
-    final splashNode = yaml['splash'];
-    if (splashNode == null) return null;
-    if (splashNode is! YamlMap) {
-      throw ConfigParseException('Expected "splash" to be a map');
-    }
-
-    final imagePath = splashNode['image'] as String?;
-    if (imagePath == null) {
-      throw ConfigValidationException(['splash.image']);
-    }
-
-    final backgroundColor = splashNode['background_color'] as String?;
-
-    return SplashConfig(
-      imagePath: imagePath,
-      backgroundColor: backgroundColor,
-    );
-  }
-
-  /// Parses the optional `platforms` list.
-  /// Defaults to android and ios if omitted.
-  Set<Platform> _parsePlatforms(YamlMap yaml) {
-    final platformsNode = yaml['platforms'];
-    if (platformsNode == null) {
-      return const {Platform.android, Platform.ios};
-    }
-
-    if (platformsNode is! YamlList) {
-      throw ConfigParseException('Expected "platforms" to be a list');
-    }
-
-    final platforms = <Platform>{};
-    for (final entry in platformsNode) {
-      final name = entry.toString().toLowerCase();
-      final matched = Platform.values.where((p) => p.name == name);
-      if (matched.isEmpty) {
-        throw ConfigParseException(
-          'Unknown platform "$name". '
-          'Supported: ${Platform.values.map((p) => p.name).join(", ")}',
-        );
-      }
-      platforms.add(matched.first);
-    }
-
-    return platforms;
   }
 }

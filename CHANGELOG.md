@@ -5,6 +5,58 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- A warning when flavors are configured and an unflavored `AppIcon.appiconset` exists on iOS or macOS. That set is not regenerated, and builds without `--flavor` still use it.
+
+### Changed
+- Redesigned CLI output: section headings, one `✓` line per platform, grouped warnings with indented details, aligned git status, and color when the terminal supports it (honors `NO_COLOR`). `Logger` gains `heading`, `success`, `warning`, `notice` and `listItem`; classes that `implements Logger` must add them.
+
+### Fixed
+- Flavors now inherit `foreground_padding` (top-level and per platform) from `icon` when they don't set their own. Previously it was ignored for Android, iOS and macOS when flavors were configured. The `--init` template documents this.
+
+## [1.0.0] - 2026-12-25
+
+### Added
+- **Input safety checks** — source image paths that resolve outside the project root (`../`, absolute paths, symlinks) are rejected before anything is written. `--allow-external-paths` opts out.
+- **Strict flavor names** — flavor names must match `[a-z][a-zA-Z0-9]*` and not be a Dart keyword.
+- **Image limits** — source images above 50 MiB or 8192 px are rejected. Empty and corrupt images give a clear error instead of a decoder failure.
+- **No stack traces** — unexpected errors are printed as one-line messages with exit code 1.
+- **Windows CI** — the test suite now runs on `windows-latest`.
+
+- **Git safety check** — warns before generating when `android/`, `ios/`, `macos/`, `linux/`, `windows/` or `web/` have uncommitted changes, so edits can be reviewed with `git diff` and reverted. `--skip-git-check` silences the warning.
+- **Splash experimental notice** — the CLI prints that splash generation is experimental whenever a splash is configured.
+
+### Changed
+
+- **Minimum Dart SDK raised to 3.11.0** (was 3.0.0).
+- **Xcode projects are edited with a structural pbxproj parser** instead of regex. Unrelated formatting in `project.pbxproj` is preserved.
+- **`AndroidManifest.xml` and `colors.xml` are edited with `package:xml`**. Comments, whitespace and unrelated attributes are preserved.
+- **Splash screen is documented as experimental.** Only web shows the splash automatically; other platforms get image files only.
+
+### Fixed
+- **iOS and macOS app extensions build with flavors** — app extensions, watch apps and app clips now get `Debug/Release/Profile-<flavor>` configurations cloned from their own settings, and their bundle ID is re-prefixed with the flavor's `bundle_identifier` (e.g. `com.example.app.dev.ShareExt`). Previously `flutter build ios --flavor` failed with "Couldn't load Info dictionary" and a bundle ID prefix error.
+- **New flavors are added to `lib/flavors.dart`** — while the file still matches generated output, re-running adds new flavors to `enum Flavor`. An edited file is left alone and the missing values are listed. Previously the new `lib/main_<flavor>.dart` referenced an undefined `Flavor` value.
+- **Linux icon insertion fallback** — when `my_application.cc` has no `gtk_window_set_default_size` call, the icon call is inserted before `gtk_widget_show(GTK_WIDGET(window));`, or after the `GtkWindow* window = ...;` declaration. Previously the icon was skipped with "could not locate icon insertion point".
+- **Relative source images resolve against `--project-root`** — `foreground`, `background` and splash `image` paths no longer depend on the current directory. A missing source now exits non-zero before any native file is changed.
+
+- **iOS and macOS icon setting scoped to the Runner target** — `ASSETCATALOG_COMPILER_APPICON_NAME` is no longer overwritten in `RunnerTests` or extension targets.
+- **macOS asset catalog linking** — `Assets.xcassets` is added to the Runner target's Resources build phase, not another target's.
+- **macOS legacy `.icns` cleanup** — old `.icns` files and their pbxproj references are removed when switching to the asset catalog icon set.
+- **Web splash idempotency** — re-running no longer adds stray indentation to `web/index.html` on every run.
+
+## [0.2.3-dev]
+
+### Added
+
+- **`foreground_padding` config** — control how much the foreground is inset from the canvas edges (0.0–0.5), supports decimal fractions and percentage strings (e.g. `"20%"`)
+- **Example config files** — added all possible configuration examples in `example/` for reference (all_platforms, image background, padding, splash, platform overrides, flavors with overrides, flavors with splash)
+
+### Improved
+
+- **Config validation error messages** — collected all errors before throwing so users can fix them in one pass; clearer messaging for missing fields and invalid ranges
+
 ## [0.2.1-dev]
 
 ### Added

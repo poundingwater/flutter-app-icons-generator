@@ -1,12 +1,11 @@
 import 'dart:io';
 
-import 'package:image/image.dart' as img;
-
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 import 'package:flutter_app_icons_generator/src/core/default_image_optimizer.dart';
 import 'package:flutter_app_icons_generator/src/core/default_image_processor.dart';
 import 'package:flutter_app_icons_generator/src/core/icon_generator.dart';
 import 'package:flutter_app_icons_generator/src/shared/constants.dart';
+import 'package:image/image.dart' as img;
 
 /// Icon generator for the Linux platform.
 ///
@@ -20,28 +19,35 @@ class LinuxIconGenerator implements IconGenerator {
   LinuxIconGenerator({
     DefaultImageProcessor? imageProcessor,
     DefaultImageOptimizer? imageOptimizer,
-  })  : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
-        _imageOptimizer = imageOptimizer ?? const DefaultImageOptimizer();
+  }) : _imageProcessor = imageProcessor ?? DefaultImageProcessor(),
+       _imageOptimizer = imageOptimizer ?? const DefaultImageOptimizer();
 
   final DefaultImageProcessor _imageProcessor;
   final DefaultImageOptimizer _imageOptimizer;
 
   @override
-  Future<void> generate(ResolvedIconConfig config, String projectRoot, {String? flavorName}) async {
+  Future<void> generate(
+    ResolvedIconConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
     if (config.foregroundPath == null) {
-      throw ArgumentError(
-        'ResolvedIconConfig must have foregroundPath set.',
-      );
+      throw ArgumentError('ResolvedIconConfig must have foregroundPath set.');
     }
 
     // Load the foreground image.
-    final foregroundImage =
-        await _imageProcessor.loadAndValidate(config.foregroundPath!);
+    final foregroundImage = await _imageProcessor.loadAndValidate(
+      config.foregroundPath!,
+    );
 
     // Composite onto background if provided.
     final img.Image sourceImage;
     if (config.hasBackground) {
-      sourceImage = await _compositeImage(foregroundImage, config.background!);
+      sourceImage = await _compositeImage(
+        foregroundImage,
+        config.background!,
+        contentScale: config.contentScale,
+      );
     } else {
       sourceImage = foregroundImage;
     }
@@ -69,12 +75,14 @@ class LinuxIconGenerator implements IconGenerator {
 
   /// Composites the foreground onto the background with padding.
   ///
-  /// Applies a content inset so the foreground doesn't fill edge-to-edge.
-  /// Uses the same 72/108 ratio as Android's safe zone for visual consistency.
+  /// Applies a content inset based on the configured foreground padding.
+  /// Default uses the same 72/108 ratio as Android's safe zone for visual
+  /// consistency.
   Future<img.Image> _compositeImage(
     img.Image foreground,
-    BackgroundConfig background,
-  ) async {
+    BackgroundConfig background, {
+    required double contentScale,
+  }) async {
     final canvasSize = foreground.width;
 
     final img.Image bgImage;
@@ -88,8 +96,8 @@ class LinuxIconGenerator implements IconGenerator {
     // Resize background to canvas size.
     final resizedBg = _imageProcessor.resize(bgImage, canvasSize, canvasSize);
 
-    // Scale foreground to 72/108 of canvas (safe zone ratio).
-    final contentSize = (canvasSize * 72) ~/ 108;
+    // Scale foreground based on configured padding.
+    final contentSize = (canvasSize * contentScale).round();
     final resizedFg = _imageProcessor.resize(
       foreground,
       contentSize,

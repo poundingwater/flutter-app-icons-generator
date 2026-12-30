@@ -45,16 +45,8 @@ class WebUpdater implements PlatformUpdater {
 
     // Set/replace the icons array with standard PWA icon entries.
     manifest['icons'] = <Map<String, dynamic>>[
-      {
-        'src': 'icons/Icon-192.png',
-        'sizes': '192x192',
-        'type': 'image/png',
-      },
-      {
-        'src': 'icons/Icon-512.png',
-        'sizes': '512x512',
-        'type': 'image/png',
-      },
+      {'src': 'icons/Icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
+      {'src': 'icons/Icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
       {
         'src': 'icons/Icon-maskable-192.png',
         'sizes': '192x192',
@@ -108,7 +100,8 @@ class WebUpdater implements PlatformUpdater {
 
       if (headMatch != null) {
         final insertPosition = headMatch.end;
-        content = '${content.substring(0, insertPosition)}\n'
+        content =
+            '${content.substring(0, insertPosition)}\n'
             '  <link rel="icon" type="image/x-icon" href="favicon.ico"/>'
             '${content.substring(insertPosition)}';
       }

@@ -6,8 +6,9 @@ Thank you for your interest in contributing! This document provides guidelines a
 
 ### Prerequisites
 
-- [Dart SDK](https://dart.dev/get-dart) >= 3.0.0
+- [Dart SDK](https://dart.dev/get-dart) ^3.11.0 (no Flutter SDK needed)
 - Git
+- `make`
 
 ### Getting Started
 
@@ -21,13 +22,13 @@ cd flutter-app-icons-generator
 2. Install dependencies:
 
 ```bash
-dart pub get
+make get
 ```
 
-3. Run tests:
+3. Run the full verification (format check, analyze, tests; same as CI):
 
 ```bash
-dart test
+make verify
 ```
 
 4. Run the CLI locally:
@@ -73,11 +74,17 @@ The project follows a **feature-first architecture** with a **pipeline pattern**
 5. **Update** - Modify platform configuration files
 6. **Report** - Display progress and results
 
+## Conventions
+
+Architecture rules, coding style, the 200-line file limit and the native file modification policy are defined in [`AGENTS.md`](AGENTS.md). Read it before making changes.
+
+Planned and in-progress work is tracked as task files in [`_tasks/`](_tasks/) (rules in [`_tasks/AGENTS.md`](_tasks/AGENTS.md)).
+
 ## Code Style
 
 - Follow the [Dart style guide](https://dart.dev/effective-dart/style)
-- Run `dart analyze` before submitting PRs
-- Run `dart format .` to format code
+- `make format` formats the code; `make analyze` runs static analysis (fatal on infos and warnings)
+- Run `make help` to list all targets
 
 ## Testing
 
@@ -90,8 +97,16 @@ We use three types of tests:
 Run all tests:
 
 ```bash
-dart test
+make test
 ```
+
+Run a single test:
+
+```bash
+dart test <path> -n "<name>"
+```
+
+Every config in `example/*.yml` is run through the tool by `test/integration/example_configs_test.dart`, so new examples must stay valid.
 
 Run only property-based tests:
 
@@ -103,8 +118,8 @@ dart test test/property/
 
 1. Create a feature branch from `main`
 2. Make your changes with clear, focused commits
-3. Ensure all tests pass: `dart test`
-4. Ensure no lint issues: `dart analyze`
+3. Run `make verify` and make sure it passes
+4. Add a `CHANGELOG.md` entry for every user-visible change
 5. Open a pull request with a clear description of the changes
 
 ## Reporting Issues

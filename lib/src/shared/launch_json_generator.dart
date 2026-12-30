@@ -47,17 +47,18 @@ class LaunchJsonGenerator {
 
     if (flavors.isEmpty) {
       // No flavors — generate a simple default set.
-      configurations.addAll(_buildConfigurations(
-        flavorName: null,
-        program: 'lib/main.dart',
-      ));
+      configurations.addAll(
+        _buildConfigurations(flavorName: null, program: 'lib/main.dart'),
+      );
     } else {
       // Generate configurations for each flavor.
       for (final flavor in flavors) {
-        configurations.addAll(_buildConfigurations(
-          flavorName: flavor,
-          program: 'lib/main_$flavor.dart',
-        ));
+        configurations.addAll(
+          _buildConfigurations(
+            flavorName: flavor,
+            program: 'lib/main_$flavor.dart',
+          ),
+        );
       }
     }
 

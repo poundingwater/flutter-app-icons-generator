@@ -14,7 +14,7 @@ abstract class ImageOptimizer {
   /// Encodes [image] to ICO format with multiple embedded sizes.
   ///
   /// [sizes] specifies the pixel dimensions to embed in the ICO file
-  /// (e.g., [16, 32, 48, 64, 128, 256] for Windows icons).
+  /// (e.g., `[16, 32, 48, 64, 128, 256]` for Windows icons).
   List<int> encodeIco(img.Image image, List<int> sizes);
 
   /// Encodes [image] to ICNS (Apple Icon Image) format with multiple sizes.

@@ -13,8 +13,11 @@ abstract class AssetCleaner {
   /// This ensures that stale or default assets do not persist alongside
   ///
   /// [flavorName] is the optional name of the flavor to clean.
-  Future<void> clean(Platform platform, String projectRoot,
-      {String? flavorName});
+  Future<void> clean(
+    Platform platform,
+    String projectRoot, {
+    String? flavorName,
+  });
 }
 
 /// Default implementation of [AssetCleaner] that removes platform-specific
@@ -24,8 +27,11 @@ abstract class AssetCleaner {
 /// do not exist.
 class DefaultAssetCleaner implements AssetCleaner {
   @override
-  Future<void> clean(Platform platform, String projectRoot,
-      {String? flavorName}) async {
+  Future<void> clean(
+    Platform platform,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
     switch (platform) {
       case Platform.android:
         _cleanAndroid(projectRoot, flavorName);

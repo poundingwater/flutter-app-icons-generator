@@ -1,8 +1,8 @@
-import 'package:yaml/yaml.dart';
-
 import 'package:flutter_app_icons_generator/src/config/config_model.dart';
 import 'package:flutter_app_icons_generator/src/flavors/flavor_model.dart';
+import 'package:flutter_app_icons_generator/src/flavors/flavor_name_validator.dart';
 import 'package:flutter_app_icons_generator/src/shared/exceptions.dart';
+import 'package:yaml/yaml.dart';
 
 /// Parser for flavor configurations.
 class FlavorParser {
@@ -24,6 +24,10 @@ class FlavorParser {
 
     for (final entry in flavorsNode.entries) {
       final flavorName = entry.key.toString();
+      final nameProblems = FlavorNameValidator.findProblems([flavorName]);
+      if (nameProblems.isNotEmpty) {
+        throw ConfigParseException(nameProblems.first);
+      }
       final flavorData = entry.value;
 
       if (flavorData is! YamlMap) {
@@ -38,8 +42,9 @@ class FlavorParser {
       // Check if 'bundle_identifier' is provided
       final bundleIdentifier = flavorData['bundle_identifier'] as String?;
       if (bundleIdentifier == null || bundleIdentifier.trim().isEmpty) {
-        throw ConfigValidationException(
-            ['flavors.$flavorName.bundle_identifier']);
+        throw ConfigValidationException([
+          'flavors.$flavorName.bundle_identifier',
+        ]);
       }
 
       // Check for duplicate bundle identifiers
@@ -63,7 +68,7 @@ class FlavorParser {
 
       if (!flavorConfig.isValid) {
         throw ConfigValidationException([
-          'flavors.$flavorName.icon.all_platforms or flavors.$flavorName.icon.foreground'
+          'flavors.$flavorName.icon.all_platforms or flavors.$flavorName.icon.foreground',
         ]);
       }
 

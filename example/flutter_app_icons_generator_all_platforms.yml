@@ -1,0 +1,16 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Example: Single image for all platforms (simplest)
+# ─────────────────────────────────────────────────────────────────────────────
+# Use one pre-composited 1024x1024 image for every platform.
+# No adaptive layers, no compositing — just resize and output.
+
+icon:
+  all_platforms: assets/all-platforms.png
+
+platforms:
+  - android
+  - ios
+  - macos
+  - web
+  - linux
+  - windows

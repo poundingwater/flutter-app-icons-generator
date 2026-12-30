@@ -36,7 +36,11 @@ class WebSplashGenerator implements SplashGenerator {
   static const int splashSize = 512;
 
   @override
-  Future<void> generate(SplashConfig config, String projectRoot, {String? flavorName}) async {
+  Future<void> generate(
+    SplashConfig config,
+    String projectRoot, {
+    String? flavorName,
+  }) async {
     // Load and validate the source splash image.
     final sourceImage = await imageProcessor.loadAndValidate(config.imagePath);
 
@@ -80,13 +84,14 @@ class WebSplashGenerator implements SplashGenerator {
     const splashStyleId = 'flutter-splash-style';
     const splashElementId = 'flutter-splash';
 
-    // Check if splash elements already exist and remove them for re-generation.
+    // Remove a previous injection exactly (including the whitespace added
+    // with it) so repeated runs are byte-identical.
     final existingStyleRegex = RegExp(
-      r'<style id="flutter-splash-style">.*?</style>\s*',
+      r'[ \t]*<style id="flutter-splash-style">.*?</style>\n?',
       dotAll: true,
     );
     final existingElementRegex = RegExp(
-      r'<div id="flutter-splash">.*?</div>\s*',
+      r'\n[ \t]*<div id="flutter-splash">.*?</div>\n?',
       dotAll: true,
     );
 
@@ -94,7 +99,8 @@ class WebSplashGenerator implements SplashGenerator {
     content = content.replaceAll(existingElementRegex, '');
 
     // Build the splash style block.
-    final splashStyle = '''
+    final splashStyle =
+        '''
   <style id="$splashStyleId">
     #$splashElementId {
       position: fixed;
@@ -117,7 +123,7 @@ class WebSplashGenerator implements SplashGenerator {
   </style>''';
 
     // Build the splash element.
-    final splashElement =
+    const splashElement =
         '  <div id="$splashElementId"><img src="splash.png" alt="App Splash"/></div>';
 
     // Insert the style inside <head>.

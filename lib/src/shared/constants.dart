@@ -1,10 +1,21 @@
 /// Supported target platforms for icon and splash generation.
 enum Platform {
+  /// Android.
   android,
+
+  /// iOS.
   ios,
+
+  /// macOS.
   macos,
+
+  /// Web.
   web,
+
+  /// Linux.
   linux,
+
+  /// Windows.
   windows,
 }
 

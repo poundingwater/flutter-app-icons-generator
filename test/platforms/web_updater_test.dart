@@ -23,17 +23,19 @@ void main() {
       webDir.createSync(recursive: true);
 
       final manifestFile = File('${webDir.path}/manifest.json');
-      manifestFile.writeAsStringSync(jsonEncode({
-        'name': 'My App',
-        'short_name': 'MyApp',
-        'start_url': '.',
-        'display': 'standalone',
-        'background_color': '#0175C2',
-        'theme_color': '#0175C2',
-        'icons': [
-          {'src': 'old-icon.png', 'sizes': '64x64', 'type': 'image/png'},
-        ],
-      }));
+      manifestFile.writeAsStringSync(
+        jsonEncode({
+          'name': 'My App',
+          'short_name': 'MyApp',
+          'start_url': '.',
+          'display': 'standalone',
+          'background_color': '#0175C2',
+          'theme_color': '#0175C2',
+          'icons': [
+            {'src': 'old-icon.png', 'sizes': '64x64', 'type': 'image/png'},
+          ],
+        }),
+      );
 
       await updater.update(tempDir.path);
 
@@ -46,7 +48,8 @@ void main() {
       expect(updatedManifest['short_name'], equals('MyApp'));
 
       // Icons array should be replaced.
-      final icons = updatedManifest['icons'] as List<dynamic>;
+      final icons = (updatedManifest['icons'] as List<dynamic>)
+          .cast<Map<String, dynamic>>();
       expect(icons.length, equals(4));
 
       expect(icons[0]['src'], equals('icons/Icon-192.png'));
