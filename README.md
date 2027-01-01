@@ -126,6 +126,19 @@ icon:
 
 ### Source images
 
+Which files you need depends on the mode. The sample files named below are in [`example/assets/`](example/assets/) (all 1024×1024 PNG). Foregrounds are white on a transparent background, so they look blank on a white page.
+
+| Mode                      | Files you provide                                                | Config                                                              |
+| ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Color background          | `foreground.png` (transparent)                                   | `foreground: assets/foreground.png`, `background: "#4CAF50"`        |
+| Image background          | `foreground.png` + `background.png`                              | `foreground: assets/foreground.png`, `background: assets/background.png` |
+| One finished image        | `all-platforms.png` (logo already on its background)             | `all_platforms: assets/all-platforms.png`                           |
+| Flavors (`dev` and `prod`)| One foreground per flavor, e.g. `dev-foreground.png`, `prod-foreground.png`, plus a background (color or image) per flavor or from top-level `icon` | `flavors.dev.icon.foreground: assets/dev-foreground.png`, `flavors.prod.icon.foreground: assets/prod-foreground.png` |
+
+Flavors do not inherit sources from the top-level `icon`, so each flavor sets its own `foreground` (and `background`).
+
+**No need to pad the foreground image.** Adjust padding with `foreground_padding`, globally, per flavor or per platform.
+
 | Asset                                       | Minimum   | Format    | Notes                                 |
 | ------------------------------------------- | --------- | --------- | ------------------------------------- |
 | `foreground`, `background`, `all_platforms` | 1024×1024 | PNG, JPEG | Transparent PNG foreground works best |

@@ -1,6 +1,8 @@
 # Getting Started
 
 > **30 seconds to your first icon set.** No configuration rabbit holes.
+>
+> The tool edits native project files. Commit your work first and review the result with `git diff`.
 
 ---
 
@@ -10,7 +12,7 @@ Add to your `pubspec.yaml`:
 
 ```yaml
 dev_dependencies:
-  flutter_app_icons_generator: ^0.2.0
+  flutter_app_icons_generator: ^1.0.1
 ```
 
 ```bash
@@ -44,6 +46,17 @@ You need **two images** — that's it:
 > - `background.png` — 1024×1024 background image
 > - `dev-foreground.png` — 1024×1024 dev flavor foreground
 > - `prod-foreground.png` — 1024×1024 prod flavor foreground
+
+Other combinations:
+
+| You have                                       | Files                                                                                     | Config                                          |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| One finished icon (logo already on background) | `all-platforms.png`                                                                       | `all_platforms: assets/all-platforms.png`       |
+| Flavors (`dev` and `prod`)                     | `dev-foreground.png` and `prod-foreground.png`, plus a background color or image for each | `flavors.<name>.icon.foreground` / `background` |
+
+The sample foregrounds are white on transparent, so they look blank on a white page. Open them on a dark background to see them.
+
+**Padding:** no need to pad the foreground image. Adjust it with `foreground_padding`, globally, per flavor or per platform.
 
 **💡 Tip:** Use a square PNG with transparent background as your foreground. The package handles all resizing, padding, and format conversion from there.
 
@@ -109,7 +122,11 @@ flavors:
     icon:
       foreground: assets/dev-foreground.png
       background: "#4CAF50"
-      foreground_padding: 0.15
+      foreground_padding: 0.15 # optional, all platforms of this flavor
+      android:
+        foreground_padding: 0.1 # optional, Android only
+      ios:
+        background: "#388E3C" # optional, iOS only
   prod:
     bundle_identifier: com.example.myapp
     icon:
@@ -168,14 +185,14 @@ flutter build ios --flavor prod
 
 ### Platform Behavior
 
-| Platform    | What happens with your assets                                     |
-| ----------- | ----------------------------------------------------------------- |
-| **Android** | Foreground + background as adaptive icon layers (72dp safe zone)  |
-| **iOS**     | Composited with safe-zone padding, alpha removed. 1024×1024       |
-| **macOS**   | Composited with safe-zone padding, alpha removed. ICNS multi-size |
-| **Windows** | Foreground only, transparency preserved. ICO 16–256px             |
-| **Web**     | Foreground for favicon (ICO). Composited for PWA icons            |
-| **Linux**   | Composited with safe-zone padding. 512×512 PNG                    |
+| Platform    | What happens with your assets                                              |
+| ----------- | -------------------------------------------------------------------------- |
+| **Android** | Foreground + background as adaptive icon layers (72dp safe zone)           |
+| **iOS**     | Composited with safe-zone padding, alpha removed. 1024×1024                |
+| **macOS**   | Composited with safe-zone padding, alpha removed. 16–1024 px asset catalog |
+| **Windows** | Foreground only, transparency preserved. ICO 16–256px                      |
+| **Web**     | Foreground for favicon (ICO). Composited for PWA icons                     |
+| **Linux**   | Composited with safe-zone padding. 512×512 PNG                             |
 
 ---
 

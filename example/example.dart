@@ -8,7 +8,7 @@
 /// 1. Add to `pubspec.yaml`:
 /// ```yaml
 /// dev_dependencies:
-///   flutter_app_icons_generator: ^0.1.0
+///   flutter_app_icons_generator: ^1.0.1
 /// ```
 ///
 /// 2. Generate a default config:
@@ -45,6 +45,11 @@
 ///     icon:
 ///       foreground: assets/dev-foreground.png
 ///       background: "#4CAF50"
+///       foreground_padding: 0.2 # optional, all platforms of this flavor
+///       android:
+///         foreground_padding: 0.1 # optional, Android only
+///       ios:
+///         background: "#388E3C" # optional, iOS only
 ///   prod:
 ///     bundle_identifier: com.example.myapp
 ///     icon:
