@@ -41,3 +41,12 @@
 - Split a task that spans services. Order cross-service tasks by dependency.
 - Record measurements and decisions in the task file that produced them.
 - Steps must follow the service rules: the 200-line limit, UPPERCASE enum values, and so on.
+
+## Definition of done for generator tasks
+Applies to every task that writes or edits files in a user's project (native files, assets, `lib/flavors.dart`, `launch.json`) or changes existing generated output. Validation-only tasks are exempt.
+- **Idempotency:** a test runs the generator twice and asserts the second run changes nothing. For cleanup, a test asserts that removing a config key removes the files it produced.
+- **User edits:** when a native file differs from what the tool would generate, skip it and list it in a warning. Do not overwrite it. `lib/flavors.dart` handling is the pattern to follow.
+- **Fresh-project check:** run the tool on a new `flutter create` project (current stable Flutter), with and without flavors where relevant, then build the affected platform. Record the Flutter version and the result in the task file.
+- **Versioning:** adding an option is a minor release. A change to existing output needs a deprecation warning in a minor release first, and removal in the next major release. Every such change gets a CHANGELOG.md entry that names the semver impact.
+- **Experimental label:** splash keeps the `experimental` label until Android and iOS are verified on a device or emulator. Remove the label per platform.
+- **Unknown config keys:** warn in a minor release and fail in the next major release. `--strict` turns warnings into errors.
