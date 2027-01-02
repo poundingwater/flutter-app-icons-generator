@@ -1,5 +1,5 @@
 # 1. Decide how web, Linux and Windows could support variants
-**Depends on:** project-improvements-II (all folders shipped). Target: a later release.
+**Depends on:** 01-project-improvements-II (all folders shipped). Target: a later release.
 ## Summary
 Flutter's `--flavor` maps to Android product flavors and Xcode schemes. Web, Linux and Windows have no native flavor, so the tool writes the top-level icon there and the README marks flavors as not supported. Users still ask for a dev icon on a web or desktop build. Decide whether a non-native variant is worth supporting.
 ## Files

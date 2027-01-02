@@ -1,5 +1,5 @@
 # 1. Remove splash output for macOS, Linux and Windows
-**Depends on:** project-improvements-II/08-splash-unsupported-platforms/todo_1 (shipped in a minor release for at least one version).
+**Depends on:** 01-project-improvements-II/08-splash-unsupported-platforms/todo_1 (shipped in a minor release for at least one version).
 ## Summary
 The deprecation warning shipped in a minor release. In the next major release, delete the generators and report "splash not supported" for these platforms.
 ## Files

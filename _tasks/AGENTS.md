@@ -7,7 +7,7 @@
 
 - **Location:** `_tasks/<feature-name>/` (kebab-case). Finished features move to `_tasks/_archive/`.
 - **Files:** one file per task, named `todo_<N>_<kebab-name>.md`, with `N` starting at 1 in execution order.
-- **Groups:** a large effort is a parent folder (for example `project-improvements-II/`) holding numbered subfolders `NN-<topic>/`. Folder numbers and task numbers together are the execution order, so never reorder without renumbering. A task names another task as `<NN-topic>/todo_<N>`, or `todo_<N>` inside its own folder.
+- **Groups:** a large effort is a parent folder (for example `01-project-improvements-II/`) holding numbered subfolders `NN-<topic>/`. Folder numbers and task numbers together are the execution order, so never reorder without renumbering. A task names another task as `<NN-topic>/todo_<N>`, or `todo_<N>` inside its own folder.
 - **Release plan:** a parent folder may hold one `release-plan.md` that maps subfolders to releases.
 - **No `README.md`** in a feature folder. The numbers give the order, and each task states its own dependencies.
 - Older folders may use a different layout. Leave them alone. These rules apply to new tasks.

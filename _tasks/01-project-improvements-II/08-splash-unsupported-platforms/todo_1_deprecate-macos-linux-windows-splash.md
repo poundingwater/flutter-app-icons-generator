@@ -1,7 +1,7 @@
 # 1. Deprecate splash output on macOS, Linux and Windows
 **Depends on:** 06-splash-android/todo_1, 07-splash-ios/todo_1.
 ## Summary
-Flutter has no native splash on macOS, Linux or Windows. The tool still writes `splash.png` files there that nothing reads, which looks like support but is not. Step 1 (this task, minor release): keep the output, warn per platform, and report status per platform. Step 2 (next major release): remove, tracked in `_tasks/next-major-release/todo_1_remove-deprecated-splash-outputs.md`.
+Flutter has no native splash on macOS, Linux or Windows. The tool still writes `splash.png` files there that nothing reads, which looks like support but is not. Step 1 (this task, minor release): keep the output, warn per platform, and report status per platform. Step 2 (next major release): remove, tracked in `_tasks/02-next-major-release/todo_1_remove-deprecated-splash-outputs.md`.
 ## Files
 - lib/src/platforms/macos/splash/macos_splash_generator.dart (moved by 01-foundation/todo_2)
 - lib/src/platforms/linux/splash/linux_splash_generator.dart (moved)

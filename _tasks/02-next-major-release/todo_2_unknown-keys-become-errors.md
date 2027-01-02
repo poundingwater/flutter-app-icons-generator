@@ -1,5 +1,5 @@
 # 2. Unknown config keys become errors
-**Depends on:** project-improvements-II/03-config-hardening/todo_4 (warning shipped in a minor release).
+**Depends on:** 01-project-improvements-II/03-config-hardening/todo_4 (warning shipped in a minor release).
 ## Summary
 Unknown keys under `icon`, `splash`, `flavors` and `platforms` warn today. In the next major release they fail validation.
 ## Files
